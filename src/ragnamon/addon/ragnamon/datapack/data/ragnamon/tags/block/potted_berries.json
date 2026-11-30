@@ -1,0 +1,285 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:potted_cheri_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_chesto_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_pecha_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_rawst_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_aspear_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_oran_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_persim_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_razz_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_bluk_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_nanab_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_wepear_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_pinap_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_leppa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_lum_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_figy_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_wiki_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_mago_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_aguav_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_iapapa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_sitrus_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_touga_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_cornn_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_magost_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_rabuta_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_nomel_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_enigma_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_pomeg_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_kelpsy_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_qualot_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_hondew_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_grepa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_tamato_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_spelon_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_pamtre_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_watmel_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_durin_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_belue_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_kee_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_maranga_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_hopo_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_liechi_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_ganlon_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_salac_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_petaya_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_apicot_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_lansat_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_starf_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_micle_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_custap_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_jaboca_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_rowap_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_babiri_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_charti_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_chilan_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_chople_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_coba_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_colbur_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_haban_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_kasib_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_kebia_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_occa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_passho_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_payapa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_rindo_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_roseli_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_shuca_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_tanga_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_wacan_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_yache_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:potted_eggant_berry",
+      "required": false
+    }
+  ]
+}

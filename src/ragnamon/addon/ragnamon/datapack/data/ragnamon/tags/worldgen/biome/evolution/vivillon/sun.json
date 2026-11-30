@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_sky",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_volcanic",
+      "required": false
+    },
+    {
+      "id": "minecraft:sunflower_plains",
+      "required": false
+    }
+  ]
+}

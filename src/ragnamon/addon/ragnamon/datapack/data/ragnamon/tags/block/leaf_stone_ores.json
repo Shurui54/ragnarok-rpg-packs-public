@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:leaf_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:deepslate_leaf_stone_ore",
+      "required": false
+    }
+  ]
+}

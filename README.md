@@ -20,12 +20,15 @@ Credits for the DMZ art are in `assets/dmzpack/CREDITS.txt` inside the asset pac
 
 ## Licences
 
-Everything in this repository is open source:
+Licences:
 
 - `addons/dragon_block_ragnarok-*.zip`: GPL-3.0-or-later. Each zip carries its own `LICENSE`, and a `NOTICE.md` with
   credits for DragonMine Z, whose systems it recreates.
 - `assets/dmzpack-*`: art and sounds from DragonMine Z (GPL-3.0-or-later), with credits inside the pack. Two sounds are
   CC-BY and are credited there too.
+- `addons/ragnamon-*.zip`: RagnaMon, a port of Cobblemon. Its scripts are MPL-2.0 (the zip carries `LICENSE` and
+  `NOTICE.md`); its source and build tools are in `src/ragnamon/`.
+- `assets/ragnamonpack-*`: Cobblemon's art, CC BY-NC 3.0 (non-commercial), with `LICENSE` and `CREDITS.md` inside the pack.
 - Anything else here with no licence of its own: GPL-3.0-or-later (see `LICENSE`).
 
 The Ragnarok Modding Toolkit mod itself is closed source and isn't in this repository; it only downloads these files.

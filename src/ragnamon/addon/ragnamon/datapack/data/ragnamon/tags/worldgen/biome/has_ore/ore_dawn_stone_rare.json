@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_glacial",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_hills",
+      "required": false
+    }
+  ]
+}

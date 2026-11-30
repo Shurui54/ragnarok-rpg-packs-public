@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:leaves",
+      "required": false
+    },
+    {
+      "id": "#minecraft:logs",
+      "required": false
+    },
+    {
+      "id": "#minecraft:overworld_natural_logs",
+      "required": false
+    },
+    {
+      "id": "#c:leaves",
+      "required": false
+    },
+    {
+      "id": "#c:logs",
+      "required": false
+    }
+  ]
+}

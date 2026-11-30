@@ -1,0 +1,172 @@
+// Copyright (C) 2023 Cobblemon Contributors
+// Copyright (C) 2026 Ragnarok Studios (RagnaMon port)
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// =====================================================================================
+//  RagnaMon - sending Pokemon out, the party keys, passive healing
+// =====================================================================================
+//  Keys (Cobblemon's defaults, rebindable in Options > Controls > RagnaMon):
+//    R          send out / recall the selected party Pokemon; aimed at a wild Pokemon it starts a
+//               battle, aimed at a player it challenges them
+//    Up / Down  select the previous / next party slot
+//    M          the party screen (summary, moves, held items, evolution)
+//  Right-click your own Pokemon to open its summary.
+// =====================================================================================
+
+RM.out = {};
+(function () {
+    const O = RM.out;
+    const OUT = {};   // player uuid -> {u, e}
+    O.uidOf = function (p) { let o = OUT[p.uuid]; return o ? o.u : null; };
+    O.entityOf = function (p) { let o = OUT[p.uuid]; return o ? RPG.world.entityByUuid(o.e) : null; };
+
+    function followGoal(owner) {
+        return { type: "script", flags: ["move", "look"], checkInterval: 10,
+            canUse: (mob) => { let p = RM.online(owner); return !!p && p.dimension === mob.dimension && mob.distanceTo(p) > 4; },
+            canContinue: (mob) => { let p = RM.online(owner); return !!p && p.dimension === mob.dimension && mob.distanceTo(p) > 2.5; },
+            tick: (mob) => {
+                let p = RM.online(owner);
+                if (!p) return;
+                let d = mob.distanceTo(p);
+                if (d > 20) mob.teleport(p.x - Math.sin(p.yaw * Math.PI / 180) * -1.5, p.y, p.z + Math.cos(p.yaw * Math.PI / 180) * -1.5);
+                else if (!mob.isMoving() || d > 6) mob.moveTo(p.x, p.y, p.z, d > 8 ? 1.4 : 1.1);
+            },
+            stop: (mob) => mob.stopMoving() };
+    }
+
+    O.sendOut = function (p, uid, quiet) {
+        if (RM.battle.of(p)) return null;
+        let found = RM.store.find(p, uid);
+        if (!found || found.where !== "party") return null;
+        let mon = found.mon;
+        if (mon.hp <= 0) { if (!quiet) RM.msg(p, "&c" + RM.mon.name(mon) + " has fainted and can't come out."); return null; }
+        O.recall(p, true);
+        if (RM.fire("sendOut", p, mon) === false) return null;
+        let r = p.raycast(4, { blocks: true, entities: false });
+        let x = r && r.hit === "block" ? r.x : p.x - Math.sin(p.yaw * Math.PI / 180) * 2.5;
+        let z = r && r.hit === "block" ? r.z : p.z + Math.cos(p.yaw * Math.PI / 180) * 2.5;
+        let y = r && r.hit === "block" && r.face === "up" ? r.y : p.y;
+        let e = RM.world.spawn(p.dimension, x, y, z, mon, p);
+        if (!e) return null;
+        e.clearGoals("all");
+        e.addGoal(2, followGoal(p.uuid));
+        e.addGoal(5, { type: "lookAtPlayer", range: 8 });
+        e.addGoal(6, { type: "randomLook" });
+        e.addGoal(1, { type: "float" });
+        e.lookAt(p.x, p.eyeY, p.z);
+        OUT[p.uuid] = { u: mon.u, e: e.uuid };
+        RPG.world.sound(p.dimension, mon.sh ? "ragnamon:poke_ball.shiny_send_out" : "ragnamon:poke_ball.send_out", x, y, z, 0.8, 1);
+        RPG.world.particle(p.dimension, "minecraft:cloud", x, y + 0.4, z, 12, 0.3, 0.02);
+        RPG.schedule(8, () => { let e2 = RPG.world.entityByUuid(e.uuid); if (e2) RM.world.cry(e2, mon); });
+        RM.store.dirty(p);
+        return e;
+    };
+    O.recall = function (p, quiet) {
+        let o = OUT[p.uuid];
+        if (!o) return false;
+        delete OUT[p.uuid];
+        let e = RPG.world.entityByUuid(o.e);
+        if (e) {
+            if (!quiet) RPG.world.sound(e.dimension, "ragnamon:poke_ball.recall", e.x, e.y, e.z, 0.7, 1);
+            RPG.world.particle(e.dimension, "minecraft:dust 1 0.2 0.2 1.2", e.x, e.y + e.height / 2, e.z, 16, 0.3, 0.02);
+            e.remove();
+        }
+        RM.fire("recall", p, o.u);
+        RM.store.dirty(p);
+        return true;
+    };
+    /** After a Pokemon changed (level, evolution, nickname): its sent-out body follows. */
+    O.refresh = function (p, mon) {
+        let o = OUT[p.uuid];
+        if (!o || o.u !== mon.u) return;
+        let e = RPG.world.entityByUuid(o.e);
+        if (!e) return;
+        if (e.rpgId !== RM.world.mobId(mon.sp, mon.sh && !!RM.species(mon.sp).m.shiny)) { O.sendOut(p, mon.u, true); return; }
+        RM.world.label(e, mon);
+        if (mon.hp <= 0) O.recall(p, true);
+    };
+
+    // ---- keys ----
+    function throwKey(p) {
+        if (!RM.has(p, "ragnamon.use")) return;
+        let B = RM.battle.of(p);
+        if (B) { RPG.net.send(p, "rm_battle", RM.battle.stateFor(B, p)); return; }
+        let party = RM.store.party(p);
+        if (!party.length) { RM.msg(p, "&7You don't have any Pokemon yet."); return; }
+        let sel = party[RM.store.selected(p)];
+        let r = p.raycast(RM.cfg("battle.wildMaxDistance", 12), { blocks: true, entities: true });
+        let t = r && r.hit === "entity" ? r.entity : null;
+        if (t && RM.world.isWild(t)) {
+            if (sel.hp <= 0) { RM.msg(p, "&c" + RM.mon.name(sel) + " has fainted."); return; }
+            O.recall(p, true);
+            RPG.world.sound(p.dimension, "ragnamon:poke_ball.throw", p.x, p.y, p.z, 0.8, 1);
+            RM.battle.startWild(p, t, sel.u);
+            return;
+        }
+        if (t && t.isPlayer()) { RM.battle.challenge(p, t.asPlayer()); return; }
+        if (O.uidOf(p) === sel.u) O.recall(p, false);
+        else O.sendOut(p, sel.u, false);
+    }
+    RPG.keys.define("rm_throw", { name: "Send out / recall Pokemon", defaultKey: "r", category: "RagnaMon", onPress: throwKey });
+    RPG.keys.define("rm_next", { name: "Next party Pokemon", defaultKey: "key.keyboard.down", category: "RagnaMon",
+        onPress: (p) => { let n = RM.store.party(p).length; if (n) RM.store.select(p, (RM.store.selected(p) + 1) % n); } });
+    RPG.keys.define("rm_prev", { name: "Previous party Pokemon", defaultKey: "key.keyboard.up", category: "RagnaMon",
+        onPress: (p) => { let n = RM.store.party(p).length; if (n) RM.store.select(p, (RM.store.selected(p) + n - 1) % n); } });
+    RPG.keys.define("rm_party", { name: "Party / summary", defaultKey: "m", category: "RagnaMon", onPress: (p) => RM.ui.openParty(p) });
+
+    RPG.on("entityInteract", (p, e) => {
+        if (!e || !RM.world.isPokemon(e)) return;
+        let owner = e.getVar("rm.owner", null);
+        if (owner === p.uuid) { RM.ui.openSummary(p, e.getVar("rm.u", null)); return false; }
+        if (RM.world.isWild(e)) {
+            let mon = e.getVar("rm", null);
+            if (mon) { RM.store.see(p, mon.sp); p.actionbar("&f" + RM.mon.name(mon) + " &7Lv." + mon.lv + "  &8" + RM.species(mon.sp).t.map(RM.typeName).join(" / ")); }
+            return false;
+        }
+    });
+
+    // ---- upkeep: stray sent-out bodies, owners who left, passive healing ----
+    RPG.on("playerLeave", (p) => O.recall(p, true));
+    RPG.on("death", (p) => O.recall(p, true));
+    RPG.on("dimensionChange", (p) => O.recall(p, true));
+    RPG.on("entitySpawn", (e, reason) => {
+        if (!e.hasTag || !e.hasTag("rm_owned")) return;
+        // a body saved with the world (a crash, a reload) whose trainer isn't walking with it any more
+        let owner = e.getVar("rm.owner", null), o = owner ? OUT[owner] : null;
+        if (!o || o.e !== e.uuid) { if (!e.hasTag("rm_battle") || !RM.battle.byId(e.getVar("rm.battle", ""))) RPG.schedule(1, () => { let x = RPG.world.entityByUuid(e.uuid); if (x) x.remove(); }); }
+    });
+    RPG.on("serverTick", () => {
+        Object.keys(OUT).forEach((u) => {
+            let p = RM.online(u), o = OUT[u];
+            let e = RPG.world.entityByUuid(o.e);
+            if (!p || !e) { delete OUT[u]; if (p) RM.store.dirty(p); return; }
+            if (!RM.store.find(p, o.u) || RM.store.find(p, o.u).where !== "party") O.recall(p, true);
+        });
+    });
+    let healClock = 0;
+    RPG.on("serverTick", () => {
+        healClock++;
+        let timer = RM.cfg("healing.healTimer", 60), pct = RM.cfg("healing.healPercent", 0.05);
+        let faintMs = RM.cfg("healing.defaultFaintTimer", 300) * 1000, wake = RM.cfg("healing.faintAwakenHealthPercent", 0.2);
+        let healNow = pct > 0 && healClock % timer === 0;
+        RPG.server.players().forEach((p) => {
+            if (RM.battle.of(p)) return;
+            let party = RM.store.party(p), changed = false;
+            party.forEach((m) => {
+                let max = RM.mon.maxHp(m);
+                if (m.hp <= 0) {
+                    if (faintMs > 0) { if (!m.ft) { m.ft = Date.now(); changed = true; } else if (Date.now() - m.ft >= faintMs) { m.hp = Math.max(1, Math.floor(max * wake)); delete m.ft; changed = true; } }
+                } else if (healNow && m.hp < max) { m.hp = Math.min(max, m.hp + Math.max(1, Math.floor(max * pct))); changed = true; }
+            });
+            if (changed) RM.store.setParty(p, party);
+        });
+    });
+    // after /rpg reload the old scripts' state is gone: clear bodies and battle locks the old scripts left behind
+    RPG.on("reload", () => {
+        RPG.server.players().forEach((p) => {
+            p.nearby(96, { tag: "rm_owned" }).forEach((e) => e.remove());
+            p.nearby(96, { tag: "rm_battle" }).forEach((e) => { e.removeTag("rm_battle"); e.setVar("rm.battle", null); e.setAI(true); e.setInvisible(false); });
+            RM.store.dirty(p);
+        });
+    });
+})();

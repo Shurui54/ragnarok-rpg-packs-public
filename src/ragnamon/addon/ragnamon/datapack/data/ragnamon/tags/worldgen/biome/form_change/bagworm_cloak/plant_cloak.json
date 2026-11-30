@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_lush",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_bamboo",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_plains",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_swamp",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_tropical_island",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_overgrowth",
+      "required": false
+    }
+  ]
+}

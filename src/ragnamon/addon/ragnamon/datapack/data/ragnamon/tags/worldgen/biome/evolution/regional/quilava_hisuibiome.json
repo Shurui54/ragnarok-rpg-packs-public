@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_taiga",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_crimson",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_overgrowth",
+      "required": false
+    }
+  ]
+}

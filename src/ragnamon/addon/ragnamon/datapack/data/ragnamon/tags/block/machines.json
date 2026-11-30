@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:healing_machine",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pc",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pasture",
+      "required": false
+    },
+    {
+      "id": "ragnamon:restoration_tank",
+      "required": false
+    },
+    {
+      "id": "ragnamon:monitor",
+      "required": false
+    },
+    {
+      "id": "ragnamon:damaged_monitor",
+      "required": false
+    },
+    {
+      "id": "ragnamon:fossil_analyzer",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tm_machine",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_badlands",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_dripstone",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_grassland",
+      "required": false
+    }
+  ]
+}

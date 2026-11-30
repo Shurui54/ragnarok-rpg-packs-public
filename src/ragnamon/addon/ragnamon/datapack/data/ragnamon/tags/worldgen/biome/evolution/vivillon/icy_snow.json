@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_taiga",
+      "required": false
+    }
+  ]
+}

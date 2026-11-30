@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_magical",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_spooky",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_swamp",
+      "required": false
+    }
+  ]
+}

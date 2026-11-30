@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_deep_dark",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_end",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_snowy",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_taiga",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_mushroom",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_fungus",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_frozen",
+      "required": false
+    }
+  ]
+}

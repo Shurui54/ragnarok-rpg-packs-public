@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_glacial",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_snowy_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_snowy_taiga",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_tundra",
+      "required": false
+    }
+  ]
+}

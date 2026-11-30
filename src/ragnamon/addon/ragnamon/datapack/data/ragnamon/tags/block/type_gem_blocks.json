@@ -1,0 +1,77 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:normal_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:fire_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:water_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:electric_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:grass_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:ice_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:fighting_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:poison_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:ground_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:flying_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:psychic_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:bug_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:rock_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:ghost_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:dragon_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:dark_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:steel_gem_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:fairy_gem_block",
+      "required": false
+    }
+  ]
+}

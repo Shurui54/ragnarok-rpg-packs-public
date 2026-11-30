@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:galarica_nut_bush",
+      "required": false
+    },
+    {
+      "id": "ragnamon:galarica_cuff",
+      "required": false
+    },
+    {
+      "id": "ragnamon:galarica_wreath",
+      "required": false
+    }
+  ]
+}

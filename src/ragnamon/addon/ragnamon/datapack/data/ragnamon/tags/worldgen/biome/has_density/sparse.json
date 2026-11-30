@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_arid",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_grassland",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_tundra",
+      "required": false
+    },
+    {
+      "id": "#c:is_sparse_vegetation",
+      "required": false
+    },
+    {
+      "id": "#c:is_sparse_vegetation/overworld",
+      "required": false
+    },
+    {
+      "id": "blooming_biosphere:marsh",
+      "required": false
+    }
+  ]
+}

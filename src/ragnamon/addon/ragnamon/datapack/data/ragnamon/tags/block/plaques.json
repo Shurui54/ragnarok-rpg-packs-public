@@ -1,0 +1,69 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:white_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:light_gray_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:gray_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:black_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:brown_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:red_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:orange_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:yellow_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:lime_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:green_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:cyan_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:light_blue_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:blue_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:purple_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:magenta_plaque",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pink_plaque",
+      "required": false
+    }
+  ]
+}

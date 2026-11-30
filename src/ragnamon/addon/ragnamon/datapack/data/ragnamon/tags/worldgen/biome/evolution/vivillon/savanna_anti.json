@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_badlands",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_desert",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_mountain",
+      "required": false
+    }
+  ]
+}

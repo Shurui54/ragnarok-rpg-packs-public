@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:black_tumblestone_bricks",
+      "required": false
+    },
+    {
+      "id": "ragnamon:chiseled_black_tumblestone_bricks",
+      "required": false
+    }
+  ]
+}

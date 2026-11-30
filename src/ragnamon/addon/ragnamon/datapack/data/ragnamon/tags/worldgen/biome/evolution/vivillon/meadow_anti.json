@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_cherry_blossom",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_magical",
+      "required": false
+    },
+    {
+      "id": "minecraft:sunflower_plains",
+      "required": false
+    }
+  ]
+}

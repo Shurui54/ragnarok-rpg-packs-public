@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:gilded_chest",
+      "required": false
+    },
+    {
+      "id": "ragnamon:yellow_gilded_chest",
+      "required": false
+    },
+    {
+      "id": "ragnamon:green_gilded_chest",
+      "required": false
+    },
+    {
+      "id": "ragnamon:blue_gilded_chest",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pink_gilded_chest",
+      "required": false
+    },
+    {
+      "id": "ragnamon:white_gilded_chest",
+      "required": false
+    },
+    {
+      "id": "ragnamon:black_gilded_chest",
+      "required": false
+    }
+  ]
+}

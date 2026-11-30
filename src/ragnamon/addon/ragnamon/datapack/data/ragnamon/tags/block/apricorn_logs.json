@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:apricorn_log",
+      "required": false
+    },
+    {
+      "id": "ragnamon:apricorn_wood",
+      "required": false
+    },
+    {
+      "id": "ragnamon:stripped_apricorn_log",
+      "required": false
+    },
+    {
+      "id": "ragnamon:stripped_apricorn_wood",
+      "required": false
+    }
+  ]
+}

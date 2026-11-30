@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:red_mint",
+      "required": false
+    },
+    {
+      "id": "ragnamon:blue_mint",
+      "required": false
+    },
+    {
+      "id": "ragnamon:cyan_mint",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pink_mint",
+      "required": false
+    },
+    {
+      "id": "ragnamon:green_mint",
+      "required": false
+    },
+    {
+      "id": "ragnamon:white_mint",
+      "required": false
+    }
+  ]
+}

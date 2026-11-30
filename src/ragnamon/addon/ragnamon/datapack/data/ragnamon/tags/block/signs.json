@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:standing_signs",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:wall_signs",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:amethyst_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:budding_amethyst",
+      "required": false
+    },
+    {
+      "id": "#minecraft:crystal_sound_blocks",
+      "required": false
+    },
+    {
+      "id": "#minecraft:diamond_ores",
+      "required": false
+    },
+    {
+      "id": "#minecraft:emerald_ores",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:type_gem_blocks",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:type_gem_clusters",
+      "required": false
+    },
+    {
+      "id": "#c:amethyst_ores",
+      "required": false
+    },
+    {
+      "id": "#c:diamond_ores",
+      "required": false
+    },
+    {
+      "id": "#c:emerald_ores",
+      "required": false
+    },
+    {
+      "id": "#c:peridot_ores",
+      "required": false
+    },
+    {
+      "id": "#c:ruby_ores",
+      "required": false
+    },
+    {
+      "id": "#c:sapphire_ores",
+      "required": false
+    },
+    {
+      "id": "#c:topaz_ores",
+      "required": false
+    }
+  ]
+}

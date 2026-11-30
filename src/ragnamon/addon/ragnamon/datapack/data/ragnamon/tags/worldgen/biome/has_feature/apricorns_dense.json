@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_badlands",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_desert",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_snowy_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_snowy_taiga",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_taiga",
+      "required": false
+    }
+  ]
+}

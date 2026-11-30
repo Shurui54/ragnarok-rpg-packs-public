@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:has_block/birch_log",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_magical",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_taiga",
+      "required": false
+    }
+  ]
+}

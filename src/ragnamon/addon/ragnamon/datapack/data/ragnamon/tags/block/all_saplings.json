@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:apricorn_saplings",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:saccharine_sapling",
+      "required": false
+    }
+  ]
+}

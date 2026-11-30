@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_highlands",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_hills",
+      "required": false
+    }
+  ]
+}

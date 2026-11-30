@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:big_root",
+      "required": false
+    },
+    {
+      "id": "ragnamon:energy_root",
+      "required": false
+    }
+  ]
+}

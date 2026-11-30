@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:electric_seed",
+      "required": false
+    },
+    {
+      "id": "ragnamon:grassy_seed",
+      "required": false
+    },
+    {
+      "id": "ragnamon:misty_seed",
+      "required": false
+    },
+    {
+      "id": "ragnamon:psychic_seed",
+      "required": false
+    }
+  ]
+}

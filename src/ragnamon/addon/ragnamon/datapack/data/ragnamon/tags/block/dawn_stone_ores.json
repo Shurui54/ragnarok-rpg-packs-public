@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:dawn_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:deepslate_dawn_stone_ore",
+      "required": false
+    }
+  ]
+}

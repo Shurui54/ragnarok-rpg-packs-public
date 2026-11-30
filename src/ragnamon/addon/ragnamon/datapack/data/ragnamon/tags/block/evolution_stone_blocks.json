@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:dawn_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:dusk_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:fire_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:ice_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:leaf_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:moon_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:shiny_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:sun_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:thunder_stone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:water_stone_block",
+      "required": false
+    }
+  ]
+}

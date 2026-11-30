@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:apricorn_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "ragnamon:saccharine_wall_hanging_sign",
+      "required": false
+    }
+  ]
+}

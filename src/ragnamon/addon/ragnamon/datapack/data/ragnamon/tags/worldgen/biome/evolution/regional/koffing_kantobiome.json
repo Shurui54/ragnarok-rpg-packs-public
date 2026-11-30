@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_plains",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_toxic",
+      "required": false
+    }
+  ]
+}

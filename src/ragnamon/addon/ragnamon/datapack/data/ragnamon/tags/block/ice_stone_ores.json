@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:ice_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:deepslate_ice_stone_ore",
+      "required": false
+    }
+  ]
+}

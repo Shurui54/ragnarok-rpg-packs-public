@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_cold_ocean",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_frozen_ocean",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_lukewarm_ocean",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_temperate_ocean",
+      "required": false
+    }
+  ]
+}

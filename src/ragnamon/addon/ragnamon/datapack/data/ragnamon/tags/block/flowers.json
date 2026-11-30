@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:flowers",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:small_flowers",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:saccharine_leaves",
+      "required": false
+    }
+  ]
+}

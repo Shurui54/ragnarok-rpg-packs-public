@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_lukewarm_ocean",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_magical",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_plains",
+      "required": false
+    },
+    {
+      "id": "#aether:is_aether",
+      "required": false
+    },
+    {
+      "id": "terralith:skylands_spring",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:floral_meadow",
+      "required": false
+    },
+    {
+      "id": "wythers:spring_flower_fields",
+      "required": false
+    },
+    {
+      "id": "wythers:spring_flower_forest",
+      "required": false
+    }
+  ]
+}

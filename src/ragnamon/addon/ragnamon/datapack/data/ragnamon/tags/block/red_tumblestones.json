@@ -1,0 +1,77 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:small_budding_tumblestone",
+      "required": false
+    },
+    {
+      "id": "ragnamon:medium_budding_tumblestone",
+      "required": false
+    },
+    {
+      "id": "ragnamon:large_budding_tumblestone",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tumblestone_cluster",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tumblestone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:polished_tumblestone",
+      "required": false
+    },
+    {
+      "id": "ragnamon:polished_tumblestone_stairs",
+      "required": false
+    },
+    {
+      "id": "ragnamon:polished_tumblestone_slab",
+      "required": false
+    },
+    {
+      "id": "ragnamon:polished_tumblestone_wall",
+      "required": false
+    },
+    {
+      "id": "ragnamon:chiseled_polished_tumblestone",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tumblestone_bricks",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tumblestone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tumblestone_brick_slab",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tumblestone_brick_wall",
+      "required": false
+    },
+    {
+      "id": "ragnamon:chiseled_tumblestone_bricks",
+      "required": false
+    },
+    {
+      "id": "ragnamon:smooth_tumblestone",
+      "required": false
+    },
+    {
+      "id": "ragnamon:smooth_tumblestone_stairs",
+      "required": false
+    },
+    {
+      "id": "ragnamon:smooth_tumblestone_slab",
+      "required": false
+    }
+  ]
+}

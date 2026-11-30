@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_lush",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_warm_ocean",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_swamp",
+      "required": false
+    },
+    {
+      "id": "terralith:skylands_summer",
+      "required": false
+    }
+  ]
+}

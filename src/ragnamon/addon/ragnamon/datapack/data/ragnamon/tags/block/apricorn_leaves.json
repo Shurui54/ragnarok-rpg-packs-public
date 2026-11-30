@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:apricorn_leaves",
+      "required": false
+    }
+  ]
+}

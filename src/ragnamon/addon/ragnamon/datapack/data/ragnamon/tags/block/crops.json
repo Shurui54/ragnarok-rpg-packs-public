@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:revival_herb",
+      "required": false
+    },
+    {
+      "id": "ragnamon:vivichoke_seeds",
+      "required": false
+    },
+    {
+      "id": "ragnamon:medicinal_leek",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:mints",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:terrain_seeds",
+      "required": false
+    }
+  ]
+}

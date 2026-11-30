@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_dripstone",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_lush",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_hills",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_grassland",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_shrubland",
+      "required": false
+    },
+    {
+      "id": "minecraft:sparse_jungle",
+      "required": false
+    }
+  ]
+}

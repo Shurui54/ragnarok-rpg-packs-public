@@ -1,0 +1,285 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:cheri_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:chesto_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pecha_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:rawst_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:aspear_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:oran_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:persim_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:razz_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:bluk_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:nanab_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:wepear_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pinap_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:leppa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:lum_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:figy_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:wiki_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:mago_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:aguav_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:iapapa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:sitrus_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:touga_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:cornn_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:magost_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:rabuta_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:nomel_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:enigma_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pomeg_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:kelpsy_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:qualot_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:hondew_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:grepa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tamato_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:spelon_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pamtre_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:watmel_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:durin_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:belue_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:kee_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:maranga_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:hopo_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:liechi_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:ganlon_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:salac_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:petaya_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:apicot_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:lansat_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:starf_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:micle_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:custap_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:jaboca_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:rowap_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:babiri_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:charti_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:chilan_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:chople_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:coba_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:colbur_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:haban_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:kasib_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:kebia_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:occa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:passho_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:payapa_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:rindo_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:roseli_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:shuca_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:tanga_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:wacan_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:yache_berry",
+      "required": false
+    },
+    {
+      "id": "ragnamon:eggant_berry",
+      "required": false
+    }
+  ]
+}

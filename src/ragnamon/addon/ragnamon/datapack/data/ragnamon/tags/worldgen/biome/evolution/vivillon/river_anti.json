@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_magical",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_spooky",
+      "required": false
+    }
+  ]
+}

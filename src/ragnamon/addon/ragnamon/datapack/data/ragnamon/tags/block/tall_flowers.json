@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:lobaila",
+      "required": false
+    },
+    {
+      "id": "ragnamon:mistleaf",
+      "required": false
+    },
+    {
+      "id": "ragnamon:lucibell",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:black_apricorn",
+      "required": false
+    },
+    {
+      "id": "ragnamon:blue_apricorn",
+      "required": false
+    },
+    {
+      "id": "ragnamon:green_apricorn",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pink_apricorn",
+      "required": false
+    },
+    {
+      "id": "ragnamon:red_apricorn",
+      "required": false
+    },
+    {
+      "id": "ragnamon:white_apricorn",
+      "required": false
+    },
+    {
+      "id": "ragnamon:yellow_apricorn",
+      "required": false
+    }
+  ]
+}

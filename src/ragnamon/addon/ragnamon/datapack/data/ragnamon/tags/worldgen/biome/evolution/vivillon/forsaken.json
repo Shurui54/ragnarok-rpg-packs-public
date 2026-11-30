@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_deep_dark",
+      "required": false
+    }
+  ]
+}

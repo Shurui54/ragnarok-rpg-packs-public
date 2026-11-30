@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_river",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_swamp",
+      "required": false
+    }
+  ]
+}

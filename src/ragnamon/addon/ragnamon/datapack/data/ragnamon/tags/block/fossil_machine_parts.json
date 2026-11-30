@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:restoration_tank",
+      "required": false
+    },
+    {
+      "id": "ragnamon:monitor",
+      "required": false
+    },
+    {
+      "id": "ragnamon:fossil_analyzer",
+      "required": false
+    }
+  ]
+}

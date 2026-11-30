@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:fire_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:deepslate_fire_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:nether_fire_stone_ore",
+      "required": false
+    }
+  ]
+}

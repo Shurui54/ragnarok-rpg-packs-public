@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "dripstone_block",
+      "required": false
+    },
+    {
+      "id": "ragnamon:dripstone_moon_stone_ore",
+      "required": false
+    }
+  ]
+}

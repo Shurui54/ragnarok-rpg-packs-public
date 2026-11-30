@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:crystal_sound_blocks",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:type_gem_blocks",
+      "required": false
+    }
+  ]
+}

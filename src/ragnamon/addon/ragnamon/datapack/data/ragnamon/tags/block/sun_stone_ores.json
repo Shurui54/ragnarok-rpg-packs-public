@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:sun_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:deepslate_sun_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:terracotta_sun_stone_ore",
+      "required": false
+    }
+  ]
+}

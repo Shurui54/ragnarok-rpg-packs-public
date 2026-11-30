@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_sandy",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_beach",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_cave",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_dripstone",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_desert",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:nether/is_soul_sand",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:black_apricorn_sapling",
+      "required": false
+    },
+    {
+      "id": "ragnamon:blue_apricorn_sapling",
+      "required": false
+    },
+    {
+      "id": "ragnamon:green_apricorn_sapling",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pink_apricorn_sapling",
+      "required": false
+    },
+    {
+      "id": "ragnamon:red_apricorn_sapling",
+      "required": false
+    },
+    {
+      "id": "ragnamon:white_apricorn_sapling",
+      "required": false
+    },
+    {
+      "id": "ragnamon:yellow_apricorn_sapling",
+      "required": false
+    }
+  ]
+}

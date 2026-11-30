@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_plains",
+      "required": false
+    }
+  ]
+}

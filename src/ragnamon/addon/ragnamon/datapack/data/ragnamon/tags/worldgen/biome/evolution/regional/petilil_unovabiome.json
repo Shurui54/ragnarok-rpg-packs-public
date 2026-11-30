@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_forest",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_tropical_island",
+      "required": false
+    }
+  ]
+}

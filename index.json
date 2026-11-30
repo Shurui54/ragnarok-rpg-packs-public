@@ -234,6 +234,26 @@
       "file": "addons/tiered_storage-1.0.1.zip",
       "size": 135280,
       "sha256": "c5afca8766370678e75ac9e969db465fc3883993d677b904b50bb6a1668316a1"
+    },
+    {
+      "id": "ragnamon",
+      "name": "RagnaMon",
+      "version": "0.1.0",
+      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, turn-based battles against wild Pokemon, players and NPC trainers, evolution, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
+      "author": "Ragnarok Studios",
+      "license": "MPL-2.0 (scripts); Cobblemon art in ragnamonpack is CC BY-NC 3.0",
+      "file": "addons/ragnamon-0.1.0.zip",
+      "size": 605844,
+      "sha256": "c2ce0c8b47d8c91569bb06371d9748913ed2680fe03c748145b486967b66d217",
+      "tags": [
+        "pokemon",
+        "cobblemon",
+        "creatures",
+        "battles",
+        "collecting"
+      ],
+      "apiLevel": 1,
+      "engine": ">=0.30.0"
     }
   ],
   "assets": [
@@ -291,6 +311,19 @@
           "file": "assets/outfitpack-1.0.1.zip",
           "size": 1840040,
           "sha256": "9597917433e95df30b0f59f3eba41aa318d58593008e836c49b344d75299c12f"
+        }
+      ]
+    },
+    {
+      "id": "ragnamonpack",
+      "name": "RagnaMon art",
+      "version": "1.0.0",
+      "description": "Cobblemon's Pokemon models, animations, textures and cries, plus its items, GUI and block art, used by RagnaMon. CC BY-NC 3.0, credits in CREDITS.md.",
+      "parts": [
+        {
+          "file": "assets/ragnamonpack-1.0.0.zip",
+          "size": 49389071,
+          "sha256": "0ac944bddb02a9cc04d25cb28027a1bf3cd845c23d3256cd59200b0ac0bec052"
         }
       ]
     }

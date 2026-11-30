@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_warm_ocean",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_frozen_ocean",
+      "required": false
+    }
+  ]
+}

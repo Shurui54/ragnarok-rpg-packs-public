@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:thunder_stone_ore",
+      "required": false
+    },
+    {
+      "id": "ragnamon:deepslate_thunder_stone_ore",
+      "required": false
+    }
+  ]
+}

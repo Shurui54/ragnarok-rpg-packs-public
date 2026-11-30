@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_peak",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_sky",
+      "required": false
+    }
+  ]
+}

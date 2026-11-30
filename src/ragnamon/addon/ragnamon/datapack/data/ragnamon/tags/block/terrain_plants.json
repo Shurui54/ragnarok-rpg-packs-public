@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:voltaconia",
+      "required": false
+    },
+    {
+      "id": "ragnamon:verdroot",
+      "required": false
+    },
+    {
+      "id": "ragnamon:mistleaf",
+      "required": false
+    },
+    {
+      "id": "ragnamon:lucibell",
+      "required": false
+    }
+  ]
+}

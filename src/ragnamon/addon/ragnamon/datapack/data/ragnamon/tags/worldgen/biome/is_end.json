@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:is_end",
+      "required": false
+    },
+    {
+      "id": "#c:is_end",
+      "required": false
+    },
+    {
+      "id": "endercon:end_border",
+      "required": false
+    },
+    {
+      "id": "endercon:end_hallows",
+      "required": false
+    }
+  ]
+}

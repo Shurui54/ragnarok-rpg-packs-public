@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:pep_up_flower",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pomohana",
+      "required": false
+    }
+  ]
+}

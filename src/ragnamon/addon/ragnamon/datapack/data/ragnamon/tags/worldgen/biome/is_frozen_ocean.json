@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:deep_frozen_ocean",
+      "required": false
+    },
+    {
+      "id": "minecraft:frozen_ocean",
+      "required": false
+    },
+    {
+      "id": "terralith:frozen_cliffs",
+      "required": false
+    },
+    {
+      "id": "wythers:deep_icy_ocean",
+      "required": false
+    },
+    {
+      "id": "wythers:icy_ocean",
+      "required": false
+    }
+  ]
+}

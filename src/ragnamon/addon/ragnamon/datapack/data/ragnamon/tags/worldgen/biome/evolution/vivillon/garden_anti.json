@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#ragnamon:is_cherry_blossom",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_floral",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_magical",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_mountain",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_mushroom",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_plains",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_spooky",
+      "required": false
+    },
+    {
+      "id": "#ragnamon:is_swamp",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:saccharine_leaves",
+      "required": false
+    },
+    {
+      "id": "ragnamon:saccharine_log",
+      "required": false
+    },
+    {
+      "id": "ragnamon:saccharine_wood",
+      "required": false
+    },
+    {
+      "id": "ragnamon:stripped_saccharine_log",
+      "required": false
+    },
+    {
+      "id": "ragnamon:stripped_saccharine_wood",
+      "required": false
+    }
+  ]
+}

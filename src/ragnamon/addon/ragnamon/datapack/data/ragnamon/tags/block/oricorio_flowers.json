@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ragnamon:lobaila",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pomohana",
+      "required": false
+    },
+    {
+      "id": "ragnamon:pauvillea",
+      "required": false
+    },
+    {
+      "id": "ragnamon:wistensu",
+      "required": false
+    },
+    {
+      "id": "ragnamon:wistensu_vine",
+      "required": false
+    }
+  ]
+}
