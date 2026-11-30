@@ -181,20 +181,6 @@
       "sha256": "2dc97f8df18b39cc049bb8543e8030cfc8fd59441cbf790fa053986679580e61"
     },
     {
-      "id": "ranks_kits",
-      "name": "Ranks & Kits (now part of Essentials)",
-      "version": "2.0.0",
-      "description": "Ranks & Kits is now part of Essentials. This addon only installs Essentials (which has the rank editor /rank and the kit editor /kitadmin); it adds nothing itself.",
-      "author": "Ragnarok Studios",
-      "license": "Proprietary (see LICENSE)",
-      "file": "addons/ranks_kits-2.0.0.zip",
-      "size": 1891,
-      "sha256": "a878411446c8c8ca2c9e512d6a6714b858ff64a18e0dca3e25934375341fd5e8",
-      "requires": [
-        "essentials"
-      ]
-    },
-    {
       "id": "recipe_viewer",
       "name": "Recipe Viewer",
       "version": "2.0.0",
