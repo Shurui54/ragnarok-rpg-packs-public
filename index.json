@@ -4,13 +4,13 @@
     {
       "id": "dragon_block_ragnarok",
       "name": "Dragon Block Ragnarok",
-      "version": "4.19.0",
+      "version": "5.0.0",
       "description": "An anime martial-arts RPG: races, forms, ki techniques, flight, Dragon Balls, sagas, masters and bosses. GPL-3.0.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later",
-      "file": "addons/dragon_block_ragnarok-4.19.0.zip",
-      "size": 26764748,
-      "sha256": "5818c5cdfb76983b2f51c0353d62f3d3ebf2cdff181ea470c3291a439239517b",
+      "file": "addons/dragon_block_ragnarok-5.0.0.zip",
+      "size": 27024455,
+      "sha256": "da811d8ebbfea496320727a5d52f6bdf98e9b67a2d13df80e71327da6dc166f4",
       "requires": [
         "dungeon_maker"
       ]
@@ -324,6 +324,19 @@
           "file": "assets/ragnamonpack-1.0.0.zip",
           "size": 49389071,
           "sha256": "0ac944bddb02a9cc04d25cb28027a1bf3cd845c23d3256cd59200b0ac0bec052"
+        }
+      ]
+    },
+    {
+      "id": "dmz3pack",
+      "name": "DragonMine Z 3.0 additions art",
+      "version": "1.0.0",
+      "description": "Art Dragon Block Ragnarok added after 4.19.0: textures, models, animations, sounds and GUI pieces ported from DragonMine Z 3.0.0-alpha.1 and 2.2.1, plus DBR's own new art. Credits in assets/dmz3pack/CREDITS.md.",
+      "parts": [
+        {
+          "file": "assets/dmz3pack-1.0.0.zip",
+          "size": 863325,
+          "sha256": "824b03abe2df27cd9e7a67818c037d961e58852e86f93997d16f2764290b83d7"
         }
       ]
     }
