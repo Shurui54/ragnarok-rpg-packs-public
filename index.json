@@ -4,13 +4,13 @@
     {
       "id": "dragon_block_ragnarok",
       "name": "Dragon Block Ragnarok",
-      "version": "5.0.2",
+      "version": "5.0.3",
       "description": "An anime martial-arts RPG: races, forms, ki techniques, flight, Dragon Balls, sagas, masters and bosses. GPL-3.0.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later",
-      "file": "addons/dragon_block_ragnarok-5.0.2.zip",
-      "size": 27092517,
-      "sha256": "40d693c98b8e612450fd1b521fb5f02b585a2d4c9ec7339662e0a6ec61dfc7ed",
+      "file": "addons/dragon_block_ragnarok-5.0.3.zip",
+      "size": 27095394,
+      "sha256": "53fc29d4bbf5fb012652730d330d16e56328f4c375a78b8cb33b88a4113096d1",
       "requires": [
         "dungeon_maker"
       ]
