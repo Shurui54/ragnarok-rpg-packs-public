@@ -299,13 +299,13 @@
     {
       "id": "ragnamon",
       "name": "RagnaMon",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles and triples) against wild Pokemon, players and NPC trainers, evolution, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
       "author": "Ragnarok Studios",
       "license": "MPL-2.0 (scripts); Cobblemon art in ragnamonpack is CC BY-NC 3.0",
-      "file": "addons/ragnamon-0.2.0.zip",
-      "size": 804936,
-      "sha256": "abef340b140599eb3151b5bca69db76a5731ecc9cb34ce21ab6c30f76746f249",
+      "file": "addons/ragnamon-0.2.1.zip",
+      "size": 805196,
+      "sha256": "0711d50fd6540097d0f8bf9033a805c7d889c8b81b8a571f1c8fc062ad160455",
       "tags": [
         "pokemon",
         "cobblemon",
