@@ -299,13 +299,13 @@
     {
       "id": "ragnamon",
       "name": "RagnaMon",
-      "version": "0.1.0",
-      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, turn-based battles against wild Pokemon, players and NPC trainers, evolution, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
+      "version": "0.2.0",
+      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles and triples) against wild Pokemon, players and NPC trainers, evolution, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
       "author": "Ragnarok Studios",
       "license": "MPL-2.0 (scripts); Cobblemon art in ragnamonpack is CC BY-NC 3.0",
-      "file": "addons/ragnamon-0.1.0.zip",
-      "size": 605844,
-      "sha256": "c2ce0c8b47d8c91569bb06371d9748913ed2680fe03c748145b486967b66d217",
+      "file": "addons/ragnamon-0.2.0.zip",
+      "size": 804936,
+      "sha256": "abef340b140599eb3151b5bca69db76a5731ecc9cb34ce21ab6c30f76746f249",
       "tags": [
         "pokemon",
         "cobblemon",
@@ -313,8 +313,8 @@
         "battles",
         "collecting"
       ],
-      "apiLevel": 1,
-      "engine": ">=0.30.0",
+      "apiLevel": 3,
+      "engine": ">=0.50.0",
       "icon": "icons/ragnamon.png",
       "iconSha256": "5890e3160fa5a399901fb04a953cf751b5e4abab64be62c8bfe4d7c24f6f6412"
     }
@@ -388,13 +388,13 @@
     {
       "id": "ragnamonpack",
       "name": "RagnaMon art",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Cobblemon's Pokemon models, animations, textures and cries, plus its items, GUI and block art, used by RagnaMon. CC BY-NC 3.0, credits in CREDITS.md.",
       "parts": [
         {
-          "file": "assets/ragnamonpack-1.0.0.zip",
-          "size": 49389071,
-          "sha256": "0ac944bddb02a9cc04d25cb28027a1bf3cd845c23d3256cd59200b0ac0bec052"
+          "file": "assets/ragnamonpack-1.0.1.zip",
+          "size": 49303832,
+          "sha256": "c9d0f49db1ed71b49c57a99d076699fd3d7005a07683c339e10f4141e6c75ca8"
         }
       ],
       "icon": "icons/ragnamonpack.png",
