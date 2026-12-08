@@ -271,15 +271,16 @@
     {
       "id": "worldedit",
       "name": "WorldEdit",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Fast WorldEdit for builders, following WorldEdit 7's commands: wand selection (wooden axe), navigation (/up /ascend /descend /ceil /thru /jumpto), //set //replace //center //walls //faces //hollow //stack //move //smooth, shapes and //generate, forests and flora, //fill //drain //snow, clipboard, schematics (.schem), brushes and tools, //undo. Edits run in the background a few milliseconds per tick (FastAsyncWorldEdit style), with undo history and a progress bar. //help lists the commands. Operators only by default (permission nodes worldedit.*).",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/worldedit-1.0.0.zip",
-      "size": 25660,
-      "sha256": "38889b97a1f86b57feec575f82b0859a8e5aabbe5479474a8a2a337b48d636a8",
+      "file": "addons/worldedit-1.0.1.zip",
+      "size": 28183,
+      "sha256": "bda12e95f4c14b5b274673459f3cfd873414818f568f57efd37df8880c187c60",
       "icon": "icons/worldedit.png",
-      "iconSha256": "19eb6957e0666be31922b52837ea66f6b5a69056435a866b8337b09a376cf7b7"
+      "iconSha256": "19eb6957e0666be31922b52837ea66f6b5a69056435a866b8337b09a376cf7b7",
+      "apiLevel": 1
     },
     {
       "id": "tiered_storage",
