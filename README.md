@@ -4,6 +4,8 @@ This is what the **Ragnarok Modding Toolkit** mod downloads from in game. Player
 
 - `index.json`: the list the in-game Pack Browser reads.
 - `packs/`: whole projects (scripts and docs) that players can try or that servers can use.
+- `icons/`: each addon's and art pack's logo (`icons/<id>.png`, 128x128), listed in `index.json` as `icon` with its
+  `iconSha256`; the game checks the checksum before showing it.
 - `assets/`: shared art libraries (models, textures, animations, sounds). The DMZ asset pack is split into two zips
   to stay under GitHub's file size limit.
 
