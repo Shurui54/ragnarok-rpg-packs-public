@@ -4,18 +4,19 @@
     {
       "id": "dragon_block_ragnarok",
       "name": "Dragon Block Ragnarok",
-      "version": "5.0.3",
+      "version": "5.0.4",
       "description": "An anime martial-arts RPG: races, forms, ki techniques, flight, Dragon Balls, sagas, masters and bosses. GPL-3.0.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later",
-      "file": "addons/dragon_block_ragnarok-5.0.3.zip",
-      "size": 27095394,
-      "sha256": "53fc29d4bbf5fb012652730d330d16e56328f4c375a78b8cb33b88a4113096d1",
+      "file": "addons/dragon_block_ragnarok-5.0.4.zip",
+      "size": 27112444,
+      "sha256": "434f6b7d5e84b0831b0c9a208bd88be48b5fce68df265e977eab9900306172ab",
       "requires": [
         "dungeon_maker"
       ],
       "icon": "icons/dragon_block_ragnarok.png",
-      "iconSha256": "a46101d2a7ec22970cecd856b8f729b4e69183587d3f02223cbdaa2c7f2887b5"
+      "iconSha256": "a46101d2a7ec22970cecd856b8f729b4e69183587d3f02223cbdaa2c7f2887b5",
+      "apiLevel": 2
     },
     {
       "id": "ragnarok_ambience",
@@ -414,6 +415,19 @@
       ],
       "icon": "icons/dmz3pack.png",
       "iconSha256": "c2cd9532dc9e3c1652f94ba6a390e9c65721d37bc06d8c625ac65de897e857e4"
+    },
+    {
+      "id": "dbr-fx",
+      "name": "dbr-fx: Dragon Block Ragnarok effects",
+      "version": "1.0.0",
+      "description": "dbr-fx, Dragon Block Ragnarok's counterpart of DragonMine Z's dmz-fx: the ki attack shaders, materials, emitters, cues and technique data, particle sprites and ki sounds ported from DragonMine Z 3.0.0-alpha.1 and its dmz-fx library. Credits in assets/dbrfx/CREDITS.md.",
+      "parts": [
+        {
+          "file": "assets/dbr-fx-1.0.0.zip",
+          "size": 677913,
+          "sha256": "6aa25f712e81cba4e4f51644840c9f34b7adfec59588bc4613ad3744cec226a6"
+        }
+      ]
     }
   ]
 }
