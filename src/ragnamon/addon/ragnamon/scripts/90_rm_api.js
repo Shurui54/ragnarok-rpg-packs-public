@@ -18,7 +18,22 @@
 //
 //  Hooks: spawn, capture, captureAttempt (number = new catch rate), battleStart, battleEnd, faint,
 //  evolve, levelUp, learnMove, starter, experience, release, heal, sendOut, recall, create,
-//  moveUsed, turnEnd. Every hook gets the objects described in the RagnaMon README.
+//  moveUsed, turnEnd, ride, eggCollect, hatch, berryHarvest, berryMutation, fossilRevived, npcInteract
+//  (player, npc; false stops the dialogue), npcBattle (player, npc, battle), npcBattleEnd (player, npc,
+//  "player" | "npc" | "none"), dialogueOpen (player, dialogue id, npc), formChange (player, mon, form or null),
+//  scan (player, mon, first time) when a Pokedex scans a Pokemon.
+//  Every hook gets the objects
+//  described in the RagnaMon README.
+//
+//  NPCs and dialogues (Cobblemon's NPC class and dialogue JSON, see 62_rm_dialogue.js and 63_rm_npcs.js):
+//    RAGNAMON.npcClass("myaddon:gym_leader", { names: ["Brock"], presets: ["ragnamon:trainer"], party: {...} });
+//    RAGNAMON.dialogue("myaddon:greeting", { speakers: {...}, pages: [...] });
+//    RAGNAMON.spawnNpc("myaddon:gym_leader", dim, x, y, z, level); RAGNAMON.openDialogue(player, id, npc)
+//
+//  Multi battles and gimmicks:
+//    RAGNAMON.battleMulti([{ player: p }, { name: "Rival", team: [...] }, { name: "Partner", team: [...] }, { name: "Rival 2", team: [...] }]);
+//    RAGNAMON.battleNpc(player, { name: "Leon", dynamax: true, team: [...] });   // on the Gen 8 (Dynamax) rules
+//    RAGNAMON.formChange("rotom", "minecraft:furnace", "heat");                  // a form-change item outside battle
 // =====================================================================================
 
 var RAGNAMON = {
@@ -41,6 +56,12 @@ var RAGNAMON = {
     wildData: function (entity) { return RM.world.wildData(entity); },
     battleWild: function (player, entity) { return RM.battle.startWild(player, entity, null); },
     battleNpc: function (player, opts) { return RM.battle.startNpc(player, opts || {}); },
+    /** A 2v2 multi battle: sides [a, b, a2, b2] ({player, lead} or {npc, name, team, ai, onEnd}); a and a2 against b and b2. */
+    /** A form change outside battle: right-clicking your own sent-out species holding item turns it into form ("" = base form). */
+    formChange: function (species, item, form) { (RM.out.FORM_ITEMS[species] = RM.out.FORM_ITEMS[species] || {})[item] = form || ""; },
+    battleMulti: function (sides, opts) { return RM.battle.startMulti(sides, opts || {}); },
+    /** The player's multi battle partner (an online player) or null. */
+    battlePartner: function (player) { return RM.battle.partner(player); },
     inBattle: function (player) { return !!RM.battle.of(player); },
     endBattle: function (player) { let B = RM.battle.of(player); if (B) RM.battle.end(B, -1, "cancelled"); },
     species: function (id) { return RM.species(id); },
@@ -50,5 +71,12 @@ var RAGNAMON = {
     dex: function (player) { return RM.store.dex(player); },
     starters: function (list) { if (list) RM.STARTERS = list; return RM.STARTERS; },
     balls: RM.BALLS,
-    itemId: function (cobblemonId) { return "rm_" + cobblemonId; }
+    itemId: function (cobblemonId) { return "rm_" + cobblemonId; },
+    npcClass: function (id, def) { return RM.npcs.defineClass(id, def); },
+    npcPreset: function (id, def) { return RM.npcs.definePreset(id, def); },
+    dialogue: function (id, def) { return RM.dialogue.define(id, def); },
+    spawnNpc: function (cls, dim, x, y, z, level) { return RM.npcs.spawn(cls, dim, x, y, z, level); },
+    npcData: function (entity) { return RM.npcs.data(entity); },
+    openDialogue: function (player, id, npc) { return RM.dialogue.open(player, id, npc || null); },
+    battleNpcEntity: function (player, npc, format) { return RM.npcs.startBattle(npc, player, format); }
 };

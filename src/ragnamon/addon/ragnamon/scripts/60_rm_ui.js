@@ -40,6 +40,11 @@ RM.ui = {};
     // ---------------------------------------------------------------- Pokedex (Cobblemon's PokedexGUI)
     //  The list goes out in pieces ("id|Name|dex|type,type|knowledge" lines), the details of one entry on request.
     //  Knowledge follows Cobblemon: 0 unknown (number only), 1 seen (name, model, size), 2 caught (everything).
+    // Cobblemon's regional Pokedexes (data/ragnamon/dexes.json, built by tools/gen_dexes.py): the screen switches between them
+    let DEXES = null;
+    try { DEXES = RPG.files.readFrom("ragnamon", "ragnamon/dexes.json"); } catch (e) { DEXES = null; }
+    if (!DEXES) { try { DEXES = RPG.files.read("ragnamon/dexes.json"); } catch (e2) { DEXES = null; } }
+    U.DEXES = (DEXES && DEXES.dexes) || [];
     U.openDex = function (p, focus) {
         let d = RM.store.dex(p), ids = RM.speciesIds().filter((id) => RM.SPECIES[id].dex > 0);
         ids.sort((a, b) => RM.SPECIES[a].dex - RM.SPECIES[b].dex);
@@ -47,7 +52,7 @@ RM.ui = {};
         let per = 300, parts = Math.max(1, Math.ceil(rows.length / per));
         for (let i = 0; i < parts; i++) {
             RPG.net.send(p, "rm_dex", { part: i, of: parts, rows: rows.slice(i * per, (i + 1) * per).join("\n"),
-                focus: i === 0 ? (focus || null) : undefined });
+                focus: i === 0 ? (focus || null) : undefined, regions: i === 0 ? U.DEXES.map((x) => ({ id: x.id, n: x.n, ids: x.ids.join(",") })) : undefined });
         }
     };
     function words(x) { return String(x || "").replace(/^.*:/, "").replace(/_/g, " ").replace(/\b[a-z]/g, (c) => c.toUpperCase()); }
@@ -89,6 +94,7 @@ RM.ui = {};
             o.fn = sp.fn || null;
             o.forms = RM.formsOf(id).map((f) => ({ id: f.id, n: f.n }));
             o.model = RM.modelOf({ sp: id, fm: fm || null });
+            if (k === 2) { let sm = RM.modelOf({ sp: id, fm: fm || null, sh: true }); if (sm && o.model && sm.geo && o.model.geo && sm.geo.texture !== o.model.geo.texture) o.shinyModel = sm; }
             o.ht = sp.ht; o.wt = sp.wt;
         }
         if (k === 2) {

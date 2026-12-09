@@ -72,6 +72,9 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
                 speed: 1.5 * (ball.power || 1), gravity: 0.03 * (ball.power && ball.power > 1 ? 0.5 : 1), damage: 0, sound: "ragnamon:poke_ball.throw",
                 onHit: (owner, target, x, y, z, proj) => { RM.capture.onBallHit(owner, target, id, x, y, z, proj); }
             } });
+        } else if (it.c === "key") {
+            // key items (07_rm_gimmicks.js): right-click registers it; carrying it works too
+            define(id, { type: "consumable", maxStack: 1, consume: false, onUse: (p) => { RM.gimmicks.use(p, id); return false; } });
         } else if (it.c === "block") {
             return;   // placed blocks, defined in 55_rm_machines.js
         } else {

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "ragnamon:item/apricorn_seeds/green_apricorn_seed"
+ }
+}

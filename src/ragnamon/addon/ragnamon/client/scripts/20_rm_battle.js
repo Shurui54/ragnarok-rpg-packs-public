@@ -236,6 +236,12 @@
         backButton(ctx);
     }
 
+    /** A move as the chosen gimmick turns it: a Z-Move or Max Move takes its name (and the server picks its target). */
+    function gimmickMove(sl, m, i) {
+        if (S.gimmick === "zmove" && sl.canZ) { let z = sl.canZ[i]; return z ? { i: m.i, n: z.n, t: m.t, c: m.c, pp: m.pp, mpp: m.mpp, ok: m.ok, tg: m.tg, z: true } : { i: m.i, n: m.n, t: m.t, c: m.c, pp: m.pp, mpp: m.mpp, ok: false, tg: m.tg }; }
+        if (S.gimmick === "max" && sl.canMax && sl.canMax[i]) return { i: m.i, n: sl.canMax[i].n, t: m.c === "X" ? "normal" : m.t, c: m.c, pp: m.pp, mpp: m.mpp, ok: m.ok, tg: m.c === "X" ? null : m.tg, max: true };
+        return m;
+    }
     function chooseMove(st, sl, cs, m) {
         if (m.tg && m.tg.length > 1) { S.pickMove = m; S.menu = "target"; return; }
         send({ a: "move", slot: cs, i: m.i, target: m.tg && m.tg.length ? m.tg[0].loc : undefined, gimmick: S.gimmick || undefined });
@@ -243,7 +249,8 @@
     }
 
     function drawMoves(ctx, st, sl, cs, x, y) {
-        (sl.moves || []).forEach((m, i) => {
+        (sl.moves || []).forEach((m0, i) => {
+            let m = gimmickMove(sl, m0, i);
             let mx = i % 2 === 0 ? x : x + 13 + 92, my = i > 1 ? y + 24 + 5 : y;
             let t = S.gimmick === "terastal" && sl.canTera && m.c !== "X" && m.id === "terablast" ? sl.canTera : m.t;
             let col = K.TYPE_COLOR[t] || "#FFFFFF";
@@ -263,7 +270,7 @@
         });
         // gimmick buttons next to the back button (Cobblemon's BattleGimmickButton: 36 x 34 at half scale)
         let gx = 9 + 29 * 0.65 + 4, gy = ctx.height - 22;
-        [["mega", sl.canMega], ["terastal", sl.canTera]].filter((g) => g[1]).forEach((g, i) => {
+        [["mega", sl.canMega], ["terastal", sl.canTera], ["zmove", sl.canZ && sl.canZ.some(Boolean)], ["max", sl.canMax]].filter((g) => g[1]).forEach((g, i) => {
             let bx = gx + 26 * i, on = S.gimmick === g[0], hov = K.over(ctx.mouseX, ctx.mouseY, bx, gy, 18, 17);
             ctx.image(K.TEX + "battle/battle_gimmick_" + g[0] + ".png", bx, gy, 18, 17, 0, on || hov ? 34 : 0, 36, 34, 36, 68);
             K.hit(bx, gy, 18, 17, () => { S.gimmick = on ? null : g[0]; RPG.uiSound("minecraft:block.anvil.land", 0.3, 1.6); });

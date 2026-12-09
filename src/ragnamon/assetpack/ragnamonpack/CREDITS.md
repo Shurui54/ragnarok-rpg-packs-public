@@ -19,8 +19,9 @@ Changes made to the original work:
 
 Since 1.1.0 the pack also holds art drawn for RagnaMon itself (not taken or traced from Cobblemon), under the same
 CC BY-NC 3.0 terms: the egg item (`textures/item/pokemon_egg.png`), the berry plant blocks
-(`textures/block/rm_berry/`, `models/rpg/block/rm_berry_*`) and their models. It is drawn by
-`tools/ragnamon_art.py` in the RagnaMon addon's source.
+(`textures/block/rm_berry/`, `models/rpg/block/rm_berry_*`) and their models. Since 1.1.1 also the apricorn seeds,
+the key items, the Mega Stones and the Z-Crystals (`textures/item/{apricorn_seeds,key_items,mega_stones,z_crystals}/`
+and their models). It is drawn by `tools/ragnamon_art.py` in the RagnaMon addon's source.
 
 Pokemon and Pokemon character names are trademarks of Nintendo, Game Freak and The Pokemon Company. This pack is
 an unofficial fan work, not affiliated with or endorsed by them or by the Cobblemon team.

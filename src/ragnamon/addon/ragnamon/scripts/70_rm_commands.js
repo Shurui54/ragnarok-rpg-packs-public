@@ -6,7 +6,8 @@
 //  RagnaMon - commands
 // =====================================================================================
 //  /pokestarter                       pick a starter (if you haven't)
-//  /pokebattle <player>|accept|deny   challenge a player
+//  /pokebattle <player>|accept|deny|team   challenge a player, team up for multi battles
+//  /pokeedit, /spawnallpokemon             Cobblemon's admin commands (property strings)
 //  /poketrade <player> <slot 1-6>     offer a party Pokemon; the trade happens when both offered
 //  /pokedex                           open your Pokedex
 //  /spectatebattle <player>           watch a player's battle (again to stop)
@@ -27,15 +28,22 @@
     C.register("pokestarter", { root: true, permission: "ragnamon.use", description: "Pick your starter Pokemon",
         run(p) { if (p) RM.starter.open(p); } });
 
-    C.register("pokebattle", { root: true, permission: "ragnamon.use", description: "Challenge a player: /pokebattle <player> [singles|doubles|triples], accept, deny",
-        suggest(p, args) { return args.length <= 1 ? ["accept", "deny"].concat(players()) : args.length === 2 ? ["singles", "doubles", "triples"] : []; },
+    C.register("pokebattle", { root: true, permission: "ragnamon.use", description: "Challenge a player: /pokebattle <player> [singles|doubles|triples|multi], accept, deny, team <player>|accept|leave",
+        suggest(p, args) { return args.length <= 1 ? ["accept", "deny", "team"].concat(players()) : args.length === 2 ? (args[0] === "team" ? ["accept", "leave"].concat(players()) : ["singles", "doubles", "triples", "multi"]) : []; },
         run(p, args) {
             if (!p) return;
             let sub = String(args[0] || "");
             if (sub === "accept") RM.battle.accept(p);
             else if (sub === "deny") RM.battle.deny(p);
+            else if (sub === "team") {
+                let t = String(args[1] || "");
+                if (t === "accept") RM.battle.teamAccept(p);
+                else if (t === "leave") RM.battle.teamLeave(p);
+                else if (t) RM.battle.teamInvite(p, RPG.server.player(t));
+                else { let q = RM.battle.partner(p); RM.msg(p, q ? "&7Your partner: &f" + q.name : "&7/pokebattle team <player> | accept | leave"); }
+            }
             else if (sub) RM.battle.challenge(p, RPG.server.player(sub), String(args[1] || "singles").toLowerCase());
-            else RM.msg(p, "&7/pokebattle <player> [singles|doubles|triples] | accept | deny");
+            else RM.msg(p, "&7/pokebattle <player> [singles|doubles|triples|multi] | accept | deny | team <player>|accept|leave");
         } });
 
     const TRADES = {};
@@ -79,55 +87,8 @@
             RM.ui.openDex(p);
         } });
 
-    // ---------------------------------------------------------------------------------------------
-    //  Cobblemon's property strings: "pikachu level=25 shiny alolan gender=female nature=modest"
-    //  species (first word or species=), level / lvl, shiny (bare or =true), gender, nature, ability, form (form=, or
-    //  a bare aspect like alolan), friendship, held_item, nickname, moves=a,b,c, ivs / evs (31,31,...). The old
-    //  "<species> [level] [shiny]" order still works (a bare number is the level).
-    // ---------------------------------------------------------------------------------------------
-    function parseProps(words) {
-        let o = { opts: {} }, rest = [];
-        (words || []).forEach((w) => {
-            w = String(w);
-            let eq = w.indexOf("="), k = eq > 0 ? w.slice(0, eq).toLowerCase() : null, v = eq > 0 ? w.slice(eq + 1) : null;
-            if (!k) {
-                let lw = w.toLowerCase();
-                if (!o.sp && RM.findSpecies(lw)) o.sp = RM.findSpecies(lw);
-                else if (/^\d+$/.test(lw) && o.sp && !o.lv) o.lv = parseInt(lw, 10);
-                else if (lw === "shiny" || lw === "s") o.opts.shiny = true;
-                else if (lw === "male" || lw === "female") o.opts.gender = lw === "male" ? "M" : "F";
-                else rest.push(lw);
-                return;
-            }
-            if (k === "species") o.sp = RM.findSpecies(v);
-            else if (k === "level" || k === "lvl") o.lv = parseInt(v, 10);
-            else if (k === "shiny") o.opts.shiny = /^(true|yes|1)$/i.test(v);
-            else if (k === "gender") o.opts.gender = /^m/i.test(v) ? "M" : /^f/i.test(v) ? "F" : "N";
-            else if (k === "nature") o.opts.nature = v.toLowerCase();
-            else if (k === "ability") o.opts.ability = v.toLowerCase().replace(/[^a-z0-9]/g, "");
-            else if (k === "form") o.form = v;
-            else if (k === "friendship") o.fr = parseInt(v, 10);
-            else if (k === "held_item" || k === "helditem") o.held = v.replace(/^(cobblemon|ragnamon):/, "");
-            else if (k === "nickname") o.nick = v;
-            else if (k === "moves") o.opts.moves = v.toLowerCase().split(",");
-            else if (k === "ivs" || k === "evs") { let a = v.split(",").map((x) => RM.clamp(parseInt(x, 10) || 0, 0, k === "ivs" ? 31 : 252)); while (a.length < 6) a.push(a[a.length - 1] || 0); if (k === "ivs") o.opts.ivs = a; else o.evs = a; }
-            else rest.push(w);
-        });
-        // bare words left over: a form's aspect ("alolan") or name ("alola")
-        if (o.sp) rest.forEach((w) => { if (!o.form && RM.findForm(o.sp, w)) o.form = w; });
-        if (o.form) o.opts.form = o.form;
-        return o;
-    }
-    function makeMon(pr, defLv) {
-        if (!pr.sp) return null;
-        let mon = RM.mon.create(pr.sp, pr.lv || defLv, pr.opts);
-        if (!mon) return null;
-        if (pr.fr !== undefined && !isNaN(pr.fr)) mon.fr = RM.clamp(pr.fr, 0, RM.cfg("maxPokemonFriendship", 255));
-        if (pr.held) mon.held = pr.held;
-        if (pr.nick) mon.nick = pr.nick;
-        if (pr.evs) { mon.ev = pr.evs; mon.hp = RM.mon.maxHp(mon); }
-        return mon;
-    }
+    // Cobblemon's property strings (06_rm_props.js)
+    const parseProps = RM.props.parse, makeMon = RM.props.make;
     function giveTo(p, target, words) {
         let pr = parseProps(words), mon = makeMon(pr, 5);
         if (!target || !mon) { RM.msg(p, "&7/pokegive <species> [level=5] [shiny] [form or aspect] [gender=] [nature=] ..."); return; }
@@ -190,6 +151,41 @@
     ["pokeheal", "healpokemon"].forEach((name) => C.register(name, { root: true, permission: "ragnamon.admin", description: "Heal a party: /" + name + " [player]",
         suggest() { return players(); },
         run(p, args) { healParty(p, args[0] ? RPG.server.player(args[0]) : p); } }));
+    // Cobblemon's /pokeedit: change a party Pokemon with a property string
+    C.register("pokeedit", { root: true, permission: "ragnamon.admin", description: "Change a party Pokemon: /pokeedit [player] <slot> <properties> (level=50 shiny nature=modest form=alolan ...)",
+        suggest(p, args) { return args.length <= 1 ? players().concat(["1", "2", "3", "4", "5", "6"]) : args.length === 2 && RPG.server.player(String(args[0])) ? ["1", "2", "3", "4", "5", "6"] : ["level=50", "shiny=true", "shiny=false", "gender=female", "nature=", "form=", "ability=", "held_item=", "friendship=255", "moves=", "hp_iv=31", "nickname="]; },
+        run(p, args) {
+            let byName = args[0] && RPG.server.player(String(args[0])) && isNaN(parseInt(args[0], 10));
+            let s = byName ? slotArg(p, args[0], args[1], "/pokeedit [player] <slot> <properties>") : slotArg(p, null, args[0], "/pokeedit [player] <slot> <properties>");
+            if (!s) return;
+            if (RM.battle.of(s.target)) { RM.msg(p, "&cThey're in a battle."); return; }
+            let words = args.slice(byName ? 2 : 1);
+            if (!words.length) { RM.msg(p, "&7/pokeedit [player] <slot> <properties>"); return; }
+            let changed = RM.props.apply(s.mon, words.join(" "));
+            if (!changed.length) { RM.msg(p, "&cNothing to change."); return; }
+            RM.store.setParty(s.target, s.party);
+            if (RM.out) RM.out.refresh(s.target, s.mon);
+            RM.msg(p, "&aChanged " + RM.mon.name(s.mon) + "'s " + changed.join(", ") + ".");
+        } });
+    // Cobblemon's /spawnallpokemon: one of every species (by National Dex number) in rows beside you
+    C.register("spawnallpokemon", { root: true, permission: "ragnamon.admin", description: "Spawn one of every species: /spawnallpokemon [from dex number] [to dex number]",
+        suggest(p, args) { return args.length <= 1 ? ["1", "152"] : ["151", "251", "905"]; },
+        run(p, args) {
+            if (!p) return;
+            let lo = parseInt(args[0], 10) || 1, hi = parseInt(args[1], 10) || 9999;
+            let ids = Object.keys(RM.SPECIES).filter((id) => RM.SPECIES[id].dex >= lo && RM.SPECIES[id].dex <= hi).sort((a, b) => RM.SPECIES[a].dex - RM.SPECIES[b].dex);
+            let n = 0, row = Math.max(1, Math.ceil(Math.sqrt(ids.length))), yaw = (p.yaw || 0) * Math.PI / 180;
+            let fx = -Math.sin(yaw), fz = Math.cos(yaw), sx = Math.cos(yaw), sz = Math.sin(yaw);
+            ids.forEach((id, i) => {
+                let r = Math.floor(i / row) + 2, c = (i % row) - row / 2, x = p.x + fx * r * 3 + sx * c * 3, z = p.z + fz * r * 3 + sz * c * 3;
+                let y = RPG.world.surfaceY(p.dimension, Math.floor(x), Math.floor(z));
+                if (y < -9000) return;
+                let mon = RM.mon.create(id, 10, {});
+                let e = mon ? RM.world.spawn(p.dimension, x, y, z, mon, null) : null;
+                if (e) { RM.spawn.TRACK[e.uuid] = { owner: null, dim: p.dimension }; n++; }
+            });
+            RM.msg(p, "&aSpawned " + n + " Pokemon" + (ids.length > n ? " (" + (ids.length - n) + " couldn't be placed)" : "") + ".");
+        } });
     C.register("levelup", { root: true, permission: "ragnamon.admin", description: "Raise a party Pokemon one level: /levelup [player] <slot>",
         suggest(p, args) { return args.length <= 1 ? players().concat(["1", "2", "3", "4", "5", "6"]) : ["1", "2", "3", "4", "5", "6"]; },
         run(p, args) {

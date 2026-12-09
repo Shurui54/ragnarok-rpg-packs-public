@@ -3,7 +3,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // =====================================================================================
-//  RagnaMon - battles: wild, player vs player and NPC trainers, in singles, doubles and triples
+//  RagnaMon - battles: wild, player vs player and NPC trainers, in singles, doubles, triples and multi
 // =====================================================================================
 //  Like Cobblemon, RagnaMon battles run on Pokemon Showdown: the toolkit's battle engine
 //  (RPG.battles) runs Showdown's simulator, and this addon gives it the battle dex in
@@ -25,9 +25,11 @@ RM.battle = {};
     const BY = {};          // player uuid -> battle id
     const SPECT = {};       // spectator uuid -> battle id
     const DEX = "ragnamon";
-    const FORMATS = { singles: "ragnamonsingles", doubles: "ragnamondoubles", triples: "ragnamontriples" };
-    const SLOTS = { singles: 1, doubles: 2, triples: 3 };
-    const SIDE_IDS = ["p1", "p2"];
+    const FORMATS = { singles: "ragnamonsingles", doubles: "ragnamondoubles", triples: "ragnamontriples", multi: "ragnamonmulti" };
+    // Dynamax exists only in the simulator's Gen 8 rules: these formats run singles and doubles on them (battle.dynamax)
+    const DYNAMAX_FORMATS = { singles: "ragnamondynamax", doubles: "ragnamondynamaxdoubles" };
+    const SLOTS = { singles: 1, doubles: 2, triples: 3, multi: 1 };
+    const SIDE_IDS = ["p1", "p2", "p3", "p4"];
     const LETTERS = "abc";
     BT.LIST = LIST;
     BT.FORMATS = FORMATS;
@@ -65,6 +67,17 @@ RM.battle = {};
     function activeMons(S) { return S.act.map((u) => (u ? monOf(S, u) : null)); }
     function alive(m) { return !!m && m.hp > 0; }
     function maxHpOf(S, m) { return S.mhp[m.u] || RM.mon.maxHp(m); }
+    // ---- teams. Two sides face each other, except in multi battles (Showdown's "multi" game type): four sides,
+    // p1 and p3 against p2 and p4, one active Pokemon each, so each team fills a doubles field (p1 / p2 in the left
+    // place, p3 / p4 in the right one). Screens show a multi battle as that doubles field.
+    function team(S) { return S.i % 2; }
+    function pos(i) { return Math.floor(i / 2); }
+    function foesOf(B, S) { return B.sides.filter((X) => team(X) !== team(S)); }
+    function foeOf(B, S) { return B.multi ? foesOf(B, S)[0] : B.sides[1 - S.i]; }
+    function allyOf(B, S) { return B.multi ? B.sides[S.i ^ 2] || null : null; }
+    /** The sides of one team in field order (left place first). */
+    function field(B, t) { return B.multi ? [B.sides[t], B.sides[t + 2]] : [B.sides[t]]; }
+    function won(B, S) { return B.winTeam !== undefined && B.winTeam >= 0 && team(S) === B.winTeam; }
     /** A protocol position or name: "p2a: U" / "p1: U" -> {s, slot, u}. */
     function ref(B, text) {
         let m = /^p([1-4])([a-c]?):\s*(.*)$/.exec(String(text || ""));
@@ -82,6 +95,8 @@ RM.battle = {};
     }
     function effName(e) { return String(e || "").replace(/^(item|ability|move|condition):\s*/, ""); }
     function moveName(id) { let mv = RM.move(toID(id)); return mv ? mv.n : effName(id); }
+    /** "maxlightning" -> "Max Lightning", "gmaxwildfire" -> "G-Max Wildfire" (Max Moves are not in the move list). */
+    function maxName(id) { let m = /^(g?max)(.+)$/.exec(String(id)); return m ? (m[1] === "gmax" ? "G-Max " : "Max ") + m[2].charAt(0).toUpperCase() + m[2].slice(1) : String(id); }
     function itemName(id) {
         let k = String(id || "").toLowerCase().replace(/[^a-z0-9]+/g, "_");
         return RM.ITEMS[k] ? RM.ITEMS[k].n : effName(id);
@@ -113,13 +128,17 @@ RM.battle = {};
         if (!ensureDex()) { RPG.log("[RagnaMon] the battle engine is not available in this build"); return null; }
         let format = SLOTS[opts.format] ? opts.format : "singles";
         if (opts.kind === "wild") format = "singles";
+        let specs = opts.sides && opts.sides.length === 4 ? opts.sides : [opts.a, opts.b];
+        if (format === "multi" && specs.length !== 4) format = "doubles";
+        if (format !== "multi" && specs.length !== 2) return null;
         let n = SLOTS[format];
         let B = { id: RM.uid(), kind: opts.kind, format: format, n: n, turn: 0, sides: [], over: false, how: null, winner: -1,
             center: opts.center, events: [], t: 0, busyUntil: 0, lastActivity: Date.now(), rewards: opts.rewards || null,
-            weather: null, flushQueued: false, ending: null, lines: [] };
+            weather: null, flushQueued: false, ending: null, lines: [], multi: format === "multi" };
+        B.dynamax = !!DYNAMAX_FORMATS[format] && (opts.dynamax !== undefined ? !!opts.dynamax : !!RM.cfg("battle.dynamax", false));
         B.activeOf = function (pp) { return BT.activeOf(pp); };
         let ok = true;
-        [opts.a, opts.b].forEach((spec, i) => {
+        specs.forEach((spec, i) => {
             let S = { i: i, sid: SIDE_IDS[i], mons: [], byU: {}, act: [], mhp: {}, tera: {}, req: null, pending: {}, sent: false,
                 entities: {}, faced: {}, faintedAt: {}, refund: [], fr: [] };
             for (let k = 0; k < n; k++) S.act.push(null);
@@ -140,15 +159,16 @@ RM.battle = {};
                 S.mons = (spec.team || []).filter(Boolean).map((m) => JSON.parse(JSON.stringify(m)));
                 S.onEnd = spec.onEnd || null;
                 S.at = spec.at || null;
+                S.keep = !!spec.keepState;
             }
             S.mons.forEach((m, k) => { S.byU[m.u] = k; S.mhp[m.u] = RM.mon.maxHp(m); });
             if (!S.mons.some(alive)) ok = false;
             B.sides.push(S);
         });
         if (!ok) return null;
-        if (B.sides[1].name === B.sides[0].name) B.sides[1].name += " 2";
+        B.sides.forEach((S, i) => { let k = 2; while (B.sides.some((X, j) => j < i && X.name === S.name)) S.name = S.name.replace(/ \d+$/, "") + " " + (k++); });
         let wildAi = { seed: [RM.randInt(0, 65535), RM.randInt(0, 65535), RM.randInt(0, 65535), RM.randInt(0, 65535)], mega: 0 };
-        let spec = { dex: DEX, format: FORMATS[format], captureUsesTurn: true, itemUsesTurn: true, players: B.sides.map((S) => {
+        let spec = { dex: DEX, format: B.dynamax ? DYNAMAX_FORMATS[format] : FORMATS[format], captureUsesTurn: true, itemUsesTurn: true, players: B.sides.map((S) => {
             let pl = { name: S.name, team: S.mons.map(toSet) };
             if (S.kind === "wild") pl.ai = wildAi;
             else if (S.kind === "npc") pl.ai = (req) => aiChoice(B, S, req);
@@ -192,6 +212,8 @@ RM.battle = {};
     };
 
     function onError(B, ev) {
+        // choices that reach a battle Showdown already ended are moot (and answering them again would loop)
+        if (B.over || B.ending || (B.b && B.b.ended)) return;
         let S = B.sides[SIDE_IDS.indexOf(ev.side)];
         if (ev.fatal) {
             RPG.log("[RagnaMon] battle " + B.id + " stopped: " + ev.message);
@@ -220,7 +242,7 @@ RM.battle = {};
     function nm(B, r, v, upper) {
         let m = refMon(B, r);
         let base = m ? RM.mon.name(m) : "?";
-        let out = !r || r.s === v ? base : (B.sides[r.s].kind === "wild" ? "the wild " : "the opposing ") + base;
+        let out = !r || r.s === v || (B.multi && B.sides[v] && team(B.sides[r.s]) === team(B.sides[v])) ? base : (B.sides[r.s].kind === "wild" ? "the wild " : "the opposing ") + base;
         return upper ? cap(out) : out;
     }
     function hpCue(B, r) {
@@ -276,6 +298,8 @@ RM.battle = {};
         if (typeof o.text === "function") o.text = o.text(v);
         if (o.k === "hp" && (o.s !== v || spec)) { o.hp = Math.ceil(Math.max(0, o.hp) / Math.max(1, o.mhp) * 100); o.mhp = 100; o.pct = true; }
         if (o.k === "switch" && (o.s !== v || spec) && o.mon) o.mon = foeView(o.mon);
+        // a multi battle reads as a doubles field: the side becomes its team, the slot its place
+        if (B.multi && o.s !== undefined && o.s !== null) { o.slot = pos(o.s); o.s = o.s % 2; }
         return o;
     }
 
@@ -351,8 +375,8 @@ RM.battle = {};
         "Magic Coat": " shrouded itself with Magic Coat!", Snatch: " waits for a target to make a move!", "Beak Blast": " started heating up its beak!",
         "Shell Trap": " set a shell trap!", Roost: " landed on the ground!" };
 
-    function teamWord(B, s, v, upper) { let t = s === v ? "your team" : "the opposing team"; return upper ? cap(t) : t; }
-    function sideFromText(B, text) { let m = /^p([12])/.exec(String(text || "")); return m ? parseInt(m[1], 10) - 1 : 0; }
+    function teamWord(B, s, v, upper) { let t = s === v || (B.multi && s % 2 === v % 2) ? "your team" : "the opposing team"; return upper ? cap(t) : t; }
+    function sideFromText(B, text) { let m = /^p([1-4])/.exec(String(text || "")); return m ? parseInt(m[1], 10) - 1 : 0; }
 
     const HANDLERS = {
         "switch": (B, a) => switchIn(B, a, false),
@@ -492,13 +516,14 @@ RM.battle = {};
             let r = ref(B, a[0]);
             if (!r) return;
             let e = effName(a[1]);
+            if (e === "Dynamax") { log(B, (v) => nm(B, r, v, true) + (a[2] === "Gmax" ? " Gigantamaxed!" : " Dynamaxed!"), 20); cue(B, { k: "vfx", s: r.s, u: r.u, fx: "mega" }); return; }
             if (e === "typechange") { log(B, (v) => nm(B, r, v, true) + " transformed into the " + a[2] + " type!"); return; }
             if (e === "Disable") { log(B, (v) => nm(B, r, v, true) + "'s " + moveName(a[2]) + " was disabled!"); return; }
             if (kw.fatigue) { log(B, (v) => nm(B, r, v, true) + " became confused due to fatigue!"); return; }
             if (/^perish/.test(e) && !kw.silent) { log(B, (v) => nm(B, r, v, true) + START[e]); return; }
             if (START[e] && !kw.silent) log(B, (v) => nm(B, r, v, true) + START[e]);
         },
-        "-end": (B, a, kw) => { let r = ref(B, a[0]), e = effName(a[1]); if (r && END[e] && !kw.silent) log(B, (v) => nm(B, r, v, true) + END[e]); },
+        "-end": (B, a, kw) => { let r = ref(B, a[0]), e = effName(a[1]); if (r && e === "Dynamax") { log(B, (v) => nm(B, r, v, true) + " returned to its normal size!"); return; } if (r && END[e] && !kw.silent) log(B, (v) => nm(B, r, v, true) + END[e]); },
         "-ability": (B, a, kw) => {
             let r = ref(B, a[0]);
             if (!r || kw.silent) return;
@@ -549,6 +574,8 @@ RM.battle = {};
         },
         "-prepare": (B, a) => { let r = ref(B, a[0]), e = effName(a[1]); if (r) log(B, (v) => nm(B, r, v, true) + (PREPARE[e] || " is preparing " + e + "!")); },
         "-transform": (B, a) => { let r = ref(B, a[0]), t = ref(B, a[1]); if (r && t) log(B, (v) => nm(B, r, v, true) + " transformed into " + nm(B, t, v, false) + "!"); },
+        "-zpower": (B, a) => { let r = ref(B, a[0]); if (r) { log(B, (v) => nm(B, r, v, true) + " surrounded itself with its Z-Power!"); cue(B, { k: "vfx", s: r.s, u: r.u, fx: "mega" }); } },
+        "-zbroken": (B, a) => { let r = ref(B, a[0]); if (r) log(B, (v) => nm(B, r, v, true) + " couldn't fully protect itself and got hurt!"); },
         "-mega": (B, a) => { let r = ref(B, a[0]); if (r) log(B, (v) => nm(B, r, v, true) + "'s " + itemName(a[2]) + " is reacting to the Key Stone!"); },
         "detailschange": (B, a) => { let r = ref(B, a[0]); if (r && /-Mega/.test(a[1])) { log(B, (v) => nm(B, r, v, true) + " has Mega Evolved into " + a[1].split(",")[0] + "!"); cue(B, { k: "vfx", s: r.s, u: r.u, fx: "mega" }); } },
         "-terastallize": (B, a) => {
@@ -565,11 +592,10 @@ RM.battle = {};
             B.turn = parseInt(a[0], 10) || B.turn + 1;
             // Cobblemon's facedOpponents: every standing active Pokemon has faced the standing foes at the start of a turn
             B.sides.forEach((S) => {
-                let foe = B.sides[1 - S.i];
                 activeMons(S).forEach((m) => {
                     if (!alive(m)) return;
                     let f = S.faced[m.u] || (S.faced[m.u] = {});
-                    activeMons(foe).forEach((o) => { if (alive(o)) f[o.u] = true; });
+                    foesOf(B, S).forEach((foe) => activeMons(foe).forEach((o) => { if (alive(o)) f[o.u] = true; }));
                 });
             });
             RM.fire("turnEnd", B);
@@ -642,12 +668,12 @@ RM.battle = {};
         return S.at || null;
     }
     function standSpot(B, S, slot) {
-        let c = B.center, other = B.sides[1 - S.i];
+        let c = B.center, other = foeOf(B, S);
         let me = anchorOf(B, S) || { x: c.x - 3, y: c.y, z: c.z };
         let foe = anchorOf(B, other) || { x: c.x + 3, y: c.y, z: c.z };
         let dx = foe.x - me.x, dz = foe.z - me.z, len = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
         let step = Math.min(len * (other.kind === "wild" ? 0.5 : 0.3), 4);
-        let off = B.n === 1 ? 0 : B.n === 2 ? (slot === 0 ? -1 : 1) : (slot - 1) * 1.6;
+        let off = B.multi ? (pos(S.i) === 0 ? -0.8 : 0.8) : B.n === 1 ? 0 : B.n === 2 ? (slot === 0 ? -1 : 1) : (slot - 1) * 1.6;
         // slot a stands on the trainer's left
         let px = -dz / len, pz = dx / len;
         let x = me.x + dx / len * step + px * off, z = me.z + dz / len * step + pz * off;
@@ -685,8 +711,8 @@ RM.battle = {};
     }
     function faceFoes(B) {
         B.sides.forEach((S) => {
-            let foe = B.sides[1 - S.i];
-            let target = foe.act.map((u) => (u ? entityOf(B, foe, u) : null)).find(Boolean);
+            let target = null;
+            foesOf(B, S).forEach((foe) => { if (!target) target = foe.act.map((u) => (u ? entityOf(B, foe, u) : null)).find(Boolean); });
             if (!target) return;
             S.act.forEach((u) => { let e = u ? entityOf(B, S, u) : null; if (e) e.lookAt(target.x, target.y + target.height / 2, target.z); });
         });
@@ -772,16 +798,34 @@ RM.battle = {};
         let def = RM.cfg("defaultKeyItems", []) || [];
         if (def.indexOf(id) >= 0 || def.indexOf("cobblemon:" + id) >= 0 || def.indexOf("ragnamon:" + id) >= 0) return true;
         let own = p.getVar("rm.keyItems", null) || [];
-        return own.indexOf(id) >= 0;
+        if (own.indexOf(id) >= 0) return true;
+        // carried in the inventory (07_rm_gimmicks.js registers the key items as rm_<id>)
+        try { return RM.ITEMS[id] && RM.ITEMS[id].c === "key" && p.countItem("rm_" + id) > 0; } catch (e) { return false; }
     }
     BT.hasKeyItem = hasKeyItem;
 
     /** The targets a move may pick in doubles / triples (Showdown target locations), or null when it needs no pick. */
     function targetsFor(B, S, slot, target) {
-        if (B.n === 1) return null;
+        if (B.n === 1 && !B.multi) return null;
         let picks = ["normal", "any", "adjacentFoe", "adjacentAlly", "adjacentAllyOrSelf"];
         if (picks.indexOf(target) < 0) return null;
-        let foe = B.sides[1 - S.i], out = [];
+        if (B.multi) {
+            // Showdown's getAtLoc in multi: 1 / 2 are the foes' left and right places, -1 / -2 your team's
+            let out = [];
+            if (target === "normal" || target === "any" || target === "adjacentFoe") {
+                field(B, 1 - team(S)).forEach((F, pi) => { let u = F.act[0], m = u ? monOf(F, u) : null; if (alive(m)) out.push({ loc: pi + 1, s: F.i, slot: 0, u: u, n: RM.mon.name(m) }); });
+                if (!out.length) field(B, 1 - team(S)).forEach((F, pi) => { if (!out.length) out.push({ loc: pi + 1, s: F.i, slot: 0, u: F.act[0], n: "" }); });
+            }
+            if (target !== "adjacentFoe") {
+                field(B, team(S)).forEach((F, pi) => {
+                    let u = F.act[0], m = u ? monOf(F, u) : null;
+                    if (!alive(m) || (F === S && target !== "adjacentAllyOrSelf")) return;
+                    out.push({ loc: -(pi + 1), s: F.i, slot: 0, u: u, n: RM.mon.name(m), ally: true });
+                });
+            }
+            return out;
+        }
+        let foe = foeOf(B, S), out = [];
         let adj = (fi) => target === "any" || Math.abs(slot + fi + 1 - B.n) <= 1;
         if (target === "normal" || target === "any" || target === "adjacentFoe") {
             foe.act.forEach((u, fi) => { let m = u ? monOf(foe, u) : null; if (alive(m) && adj(fi)) out.push({ loc: fi + 1, s: foe.i, slot: fi, u: u, n: RM.mon.name(m) }); });
@@ -805,17 +849,20 @@ RM.battle = {};
         let req = S.req;
         if (!req || S.sent || B.over) return { need: null, slots: [] };
         let team = (req.side && req.side.pokemon) || [];
-        let foe = B.sides[1 - S.i];
+        let foe = foeOf(B, S);
         if (req.forceSwitch) {
             return { need: "switch", slots: req.forceSwitch.map((f, i) => ({ need: !!f, done: S.pending[i] !== undefined })) };
         }
         if (!req.active) return { need: null, slots: [] };
-        let mega = hasKeyItem(p, "key_stone"), tera = hasKeyItem(p, "tera_orb");
+        let mega = hasKeyItem(p, "key_stone"), tera = hasKeyItem(p, "tera_orb"), zring = hasKeyItem(p, "z_ring"), band = hasKeyItem(p, "dynamax_band");
         return { need: "move", slots: req.active.map((a, i) => {
             let pk = team[i] || {}, fainted = /fnt$/.test(String(pk.condition || "")) || !!pk.commanding;
             let r = ref(B, pk.ident), m = r ? monOf(S, r.u) : null;
             let o = { need: !fainted, done: S.pending[i] !== undefined, u: m ? m.u : null, trapped: !!(a.trapped || a.maybeTrapped),
-                canMega: !!a.canMegaEvo && mega, canTera: a.canTerastallize && tera ? toID(a.canTerastallize) : null };
+                canMega: !!a.canMegaEvo && mega, canTera: a.canTerastallize && tera ? toID(a.canTerastallize) : null,
+                // Z-Moves: per move, the Z-Move's name and target (null where that move has none); Max Moves likewise
+                canZ: a.canZMove && zring ? a.canZMove.map((z) => (z ? { n: z.move, target: z.target } : null)) : null,
+                canMax: a.canDynamax && band && a.maxMoves ? a.maxMoves.maxMoves.map((x) => ({ n: (RM.move(x.move) || {}).n || maxName(x.move), target: x.target })) : null };
             o.moves = (a.moves || []).map((mv, j) => {
                 let data = RM.move(mv.id) || {};
                 let ok = !mv.disabled && (mv.pp === undefined || mv.pp > 0);
@@ -830,9 +877,34 @@ RM.battle = {};
         }) };
     }
 
+    /** A multi battle's screen data: the two teams as a doubles field, your own place the one that asks. */
+    function multiView(B, me, p, spectator) {
+        let ss = spectator ? { need: null, slots: [] } : slotsFor(B, me, p), t = team(me);
+        let mine = field(B, t), theirs = field(B, 1 - t);
+        let viewTg = (tg) => (tg ? tg.map((x) => { let c = {}; Object.keys(x).forEach((k) => { c[k] = x[k]; }); c.si = x.s; c.s = x.s % 2; c.slot = pos(x.s); return c; }) : tg);
+        let slots = mine.map((F) => {
+            if (F !== me || !ss.slots[0]) return { need: false, done: false };
+            let o = ss.slots[0], c = {};
+            Object.keys(o).forEach((k) => { c[k] = o[k]; });
+            if (c.moves) c.moves = c.moves.map((mv) => { let x = {}; Object.keys(mv).forEach((k) => { x[k] = mv[k]; }); x.tg = viewTg(mv.tg); return x; });
+            return c;
+        });
+        let act = (F, own) => { let m = activeMons(F)[0]; return m ? (own ? monView(B, F, m, true) : foeView(monView(B, F, m, false))) : null; };
+        let o = { id: B.id, side: t, kind: B.kind, format: B.format, n: 2, multi: true, turn: B.turn, need: ss.need, slots: slots, spectator: !!spectator,
+            waiting: !spectator && !!me.req && me.sent && !B.over, over: B.over, weather: B.weather,
+            me: { name: mine.map((F) => F.name).join(" & "), actives: mine.map((F) => act(F, F === me && !spectator)), team: spectator ? [] : me.mons.map((m) => monView(B, me, m, true)) },
+            foe: { name: theirs.map((F) => F.name).join(" & "), kind: theirs[0].kind, actives: theirs.map((F) => act(F, false)),
+                count: theirs.reduce((a, F) => a + F.mons.length, 0), left: theirs.reduce((a, F) => a + F.mons.filter(alive).length, 0) } };
+        o.foe.owned = spectator ? [] : theirs.map((F) => { let m = activeMons(F)[0]; return !!m && RM.store.owns(p, m.sp); });
+        o.me.active = o.me.actives[pos(me.i)] || null;
+        o.foe.active = o.foe.actives[0] || null;
+        if (ss.need === "move") { o.canRun = false; o.canCatch = false; o.bag = B.kind !== "pvp" ? bagFor(p, B) : []; }
+        return o;
+    }
     function stateFor(B, p) {
         let me = sideOf(B, p);
         if (!me) return { id: B.id, over: true, closed: true };
+        if (B.multi) return multiView(B, me, p, false);
         let foe = B.sides[1 - me.i];
         let ss = slotsFor(B, me, p);
         let o = { id: B.id, side: me.i, kind: B.kind, format: B.format, n: B.n, turn: B.turn, need: ss.need, slots: ss.slots,
@@ -852,6 +924,7 @@ RM.battle = {};
     }
     /** What a spectator's battle screen shows: the watched side's view with nothing to choose and HP in percent. */
     function spectatorState(B, v) {
+        if (B.multi) return multiView(B, B.sides[v], null, true);
         let me = B.sides[v], foe = B.sides[1 - v];
         let o = { id: B.id, side: v, kind: B.kind, format: B.format, n: B.n, turn: B.turn, need: null, slots: [], spectator: true,
             waiting: false, over: B.over, weather: B.weather,
@@ -938,7 +1011,9 @@ RM.battle = {};
             B.b.forceWin("");
             return;
         }
-        let slot = d.slot | 0, info = ss.slots[slot];
+        let slot = d.slot | 0;
+        if (B.multi) { if (d.slot !== undefined && slot !== pos(S.i)) return; slot = 0; }
+        let info = ss.slots[slot];
         if (!info || !info.need || info.done) return;
         let req = S.req, team = req.side.pokemon;
         if (a === "switch") {
@@ -962,7 +1037,19 @@ RM.battle = {};
                 if (!t) return;
                 s += " " + t.loc;
             }
-            if (d.gimmick === "mega" && info.canMega) s += " mega";
+            // a Z-Move or Max Move picks by its own target: no location for one that hits a side or the user
+            let gz = d.gimmick === "zmove" && info.canZ && info.canZ[mv.i - 1] && !Object.keys(S.pending).some((k) => / zmove/.test(S.pending[k]));
+            let gx = d.gimmick === "max" && info.canMax && !Object.keys(S.pending).some((k) => / dynamax/.test(S.pending[k]));
+            if (gz || gx) {
+                let tt = gz ? info.canZ[mv.i - 1].target : info.canMax[mv.i - 1].target;
+                s = "move " + mv.i;
+                if (B.n > 1 && ["normal", "any", "adjacentFoe", "adjacentAlly", "adjacentAllyOrSelf"].indexOf(tt) >= 0) {
+                    let t = (mv.tg || []).find((x) => x.loc === (d.target | 0)) || (mv.tg || []).find((x) => x.loc > 0);
+                    if (t) s += " " + t.loc; else if (B.n > 1) s += " 1";
+                }
+                s += gz ? " zmove" : " dynamax";
+            }
+            else if (d.gimmick === "mega" && info.canMega) s += " mega";
             else if (d.gimmick === "terastal" && info.canTera && !Object.keys(S.pending).some((k) => /terastallize/.test(S.pending[k]))) s += " terastallize";
             S.pending[slot] = s;
         } else if (a === "item") {
@@ -1007,7 +1094,7 @@ RM.battle = {};
 
     /** A Poke Ball from the bag or thrown in the world: Cobblemon's catch roll, the shakes, then capture / capturefail in the battle. */
     function throwBall(B, S, p, ballId, thrown) {
-        let foe = B.sides[1 - S.i];
+        let foe = foeOf(B, S);
         if (foe.kind !== "wild" || B.n !== 1) return;
         let target = activeMons(foe)[0];
         let e = RPG.world.entityByUuid(foe.wildEntity);
@@ -1033,13 +1120,14 @@ RM.battle = {};
     function aiChoice(B, S, req) {
         if (!req || req.wait) return;
         let team = (req.side && req.side.pokemon) || [];
-        let foe = B.sides[1 - S.i];
-        let foes = activeMons(foe);
+        // every standing foe on the field, with its side (multi battles have two foe sides)
+        let foes = [];
+        foesOf(B, S).forEach((F) => activeMons(F).forEach((m) => { if (m) foes.push({ S: F, m: m }); }));
         let benchScore = (pk, taken) => {
             let r = ref(B, pk.ident), m = r ? monOf(S, r.u) : null;
             if (!m || /fnt$/.test(pk.condition) || taken[pk.ident]) return -1;
             let best = 0;
-            m.mv.forEach((x) => { let mv = RM.move(x.id); if (mv && mv.c !== "X") foes.forEach((f) => { if (alive(f)) best = Math.max(best, (mv.bp || 0) * RM.effectiveness(mv.t, typesOf(foe, f))); }); });
+            m.mv.forEach((x) => { let mv = RM.move(x.id); if (mv && mv.c !== "X") foes.forEach((f) => { if (alive(f.m)) best = Math.max(best, (mv.bp || 0) * RM.effectiveness(mv.t, typesOf(f.S, f.m))); }); });
             return best + 1;
         };
         let pickBench = (taken) => {
@@ -1076,8 +1164,8 @@ RM.battle = {};
                     if (S.ai === "random") score = Math.random();
                     else if (data.c === "X") score = (B.turn <= 1 && (data.bo || data.sbo || data.st) ? 45 : 10) * Math.random();
                     else {
-                        let f = t && !t.ally ? monOf(foe, t.u) : foes.find(alive);
-                        let eff = f ? RM.effectiveness(data.t, typesOf(foe, f)) : 1;
+                        let f = t && !t.ally ? foes.find((x) => x.S.i === t.s && x.m.u === t.u) : foes.find((x) => alive(x.m));
+                        let eff = f ? RM.effectiveness(data.t, typesOf(f.S, f.m)) : 1;
                         let stab = me && typesOf(S, me).indexOf(data.t) >= 0 ? 1.5 : 1;
                         score = (data.bp || 60) * eff * stab * ((data.acc || 100) / 100) * (0.85 + Math.random() * 0.3);
                     }
@@ -1128,7 +1216,8 @@ RM.battle = {};
     }
     function awardExperience(B, S) {
         let p = RM.online(S.uuid);
-        let foe = B.sides[1 - S.i];
+        let foeSides = foesOf(B, S), foe = { mons: [], faintedAt: {} };
+        foeSides.forEach((F) => { foe.mons = foe.mons.concat(F.mons); Object.keys(F.faintedAt).forEach((u) => { foe.faintedAt[u] = F.faintedAt[u]; }); });
         if (B.kind === "pvp" && !RM.cfg("allowExperienceFromPvP", true)) return;
         let toFainted = RM.cfg("awardExperienceToFaintedPokemon", false), onLoss = RM.cfg("awardExperienceOnBattleLoss", false);
         let fainted = foe.mons.filter((f) => f.hp <= 0 && !(B.caught && B.caught.u === f.u));
@@ -1184,23 +1273,26 @@ RM.battle = {};
         if (B.over) return;
         B.over = true;
         let winner = -1;
-        if (ev && ev.winner) B.sides.forEach((S) => { if (S.name === ev.winner) winner = S.i; });
+        // Showdown names the winning side, or both of a multi team ("A & B")
+        if (ev && ev.winner) B.sides.forEach((S) => { if (winner < 0 && (S.name === ev.winner || String(ev.winner).split(" & ").indexOf(S.name) >= 0)) winner = S.i; });
         B.winner = winner;
+        B.winTeam = winner >= 0 ? team(B.sides[winner]) : -1;
         let how = B.how || (winner >= 0 ? "won" : "tie");
         B.how = how;
         B.sides.forEach((S) => {
             let states = null;
             try { states = B.b ? B.b.sideState(S.sid) : null; } catch (e) { states = null; }
-            if (S.kind === "player" || S.kind === "wild") writeBack(B, S, states);
+            if (S.kind === "player" || S.kind === "wild" || (S.kind === "npc" && S.keep)) writeBack(B, S, states);
             S.mons.forEach((m) => { if (m.hp <= 0 && S.kind === "player") { RM.mon.friendship(m, -1); m.ft = m.ft || Date.now(); } });
         });
         if (how === "fled") log(B, "Got away safely!", 16);
         if (how === "forfeit" && B.forfeitBy !== undefined) log(B, B.sides[B.forfeitBy].name.trim() + " forfeited.");
         B.sides.forEach((S) => {
             if (S.kind !== "player") return;
-            if (winner === S.i && B.sides[1 - S.i].kind === "npc") log(B, "You defeated " + B.sides[1 - S.i].name.trim() + "!");
-            else if (winner === S.i && B.sides[1 - S.i].kind === "player") log(B, (v) => (v === S.i ? "You" : S.name) + " won the battle!");
-            if (winner >= 0 && winner !== S.i && how !== "forfeit") log(B, (v) => (v === S.i ? "You are" : S.name + " is") + " out of usable Pokemon!");
+            let foes = foesOf(B, S), names = foes.map((F) => F.name.trim()).join(" and ");
+            if (won(B, S) && foes[0].kind === "npc" && (!B.multi || S.i === winner)) log(B, "You defeated " + names + "!");
+            else if (won(B, S) && foes[0].kind === "player" && (!B.multi || S.i === winner)) log(B, (v) => (v === S.i ? "You" : S.name) + (B.multi ? " and " + allyOf(B, S).name + " won the battle!" : " won the battle!"));
+            if (winner >= 0 && !won(B, S) && how !== "forfeit") log(B, (v) => (v === S.i ? "You are" : S.name + " is") + " out of usable Pokemon!");
         });
         B.sides.forEach((S) => { if (S.kind === "player" && how !== "cancelled") awardExperience(B, S); });
         B.sides.forEach((S) => { if (S.kind === "player") savePlayer(B, S); });
@@ -1215,8 +1307,10 @@ RM.battle = {};
         let wait = B.center ? Math.max(10, B.busyUntil - RPG.world.gameTime(B.center.dim) + 30) : 10;
         RPG.schedule(wait, () => cleanup(B));
         RM.fire("battleEnd", B, winner, how);
-        let npcSide = B.sides.find((S) => S.kind === "npc");
-        if (npcSide && npcSide.onEnd) { try { npcSide.onEnd(B, winner === npcSide.i ? "npc" : winner >= 0 ? "player" : "none"); } catch (e) { RPG.log("[RagnaMon] npc battle end: " + e); } }
+        B.sides.forEach((S) => {
+            if (S.kind !== "npc" || !S.onEnd) return;
+            try { S.onEnd(B, won(B, S) ? "npc" : winner >= 0 ? "player" : "none"); } catch (e) { RPG.log("[RagnaMon] npc battle end: " + e); }
+        });
     }
 
     function cleanup(B) {
@@ -1289,7 +1383,9 @@ RM.battle = {};
 
     /** Ends a battle from outside: winner a side index or -1, how "left" | "cancelled" | "fled" | ... */
     BT.end = function (B, winner, how) {
-        if (!B || B.over) return;
+        if (!B) return;
+        // already decided and only waiting for its last animations: let the players go now
+        if (B.over) { cleanup(B); return; }
         B.how = how || "cancelled";
         if (!B.b || B.b.ended || B.b.state === "error" || B.b.state === "closed") { finish(B, null); return; }
         if (winner === undefined || winner < 0) B.b.forceWin("");
@@ -1330,11 +1426,70 @@ RM.battle = {};
         let yaw = (p.yaw || 0) * Math.PI / 180;
         let at = npc ? null : { x: p.x - Math.sin(yaw) * 8, y: p.y, z: p.z + Math.cos(yaw) * 8 };
         let c = npc ? { dim: npc.dimension, x: (p.x + npc.x) / 2, y: p.y, z: (p.z + npc.z) / 2 } : { dim: p.dimension, x: (p.x + at.x) / 2, y: p.y, z: (p.z + at.z) / 2 };
-        return BT.start({ kind: "npc", format: opts.format, a: { player: p, lead: opts.lead }, b: { npc: npc, at: at, name: opts.name || (npc ? npc.customName || npc.name : "Trainer"), team: opts.team, ai: opts.ai, onEnd: opts.onEnd }, center: c, rewards: opts.rewards });
+        return BT.start({ kind: "npc", format: opts.format, dynamax: opts.dynamax, a: { player: p, lead: opts.lead }, b: { npc: npc, at: at, name: opts.name || (npc ? npc.customName || npc.name : "Trainer"), team: opts.team, ai: opts.ai, onEnd: opts.onEnd, keepState: opts.keepState }, center: c, rewards: opts.rewards });
     };
+    /**
+     * A multi battle (2v2, Cobblemon's multi battles): four sides in Showdown's "multi" game type, sides 0 and 2
+     * against 1 and 3, one Pokemon out per side. sides: [a, b, a2, b2] side specs (players or trainers, never wild).
+     */
+    BT.startMulti = function (sides, opts) {
+        opts = opts || {};
+        if (!sides || sides.length !== 4) return null;
+        let players = sides.filter((x) => x && x.player).map((x) => x.player);
+        if (players.some((p) => BT.of(p) || !RM.store.firstAble(p))) return null;
+        let p0 = players[0];
+        if (!p0) return null;
+        let npcs = sides.filter((x) => x && x.npc).map((x) => x.npc);
+        let pts = players.concat(npcs);
+        let c = opts.center || { dim: p0.dimension, x: pts.reduce((a, e) => a + e.x, 0) / pts.length, y: p0.y, z: pts.reduce((a, e) => a + e.z, 0) / pts.length };
+        // trainers without an entity stand 8 blocks in front of the first player, like startNpc
+        let yaw = (p0.yaw || 0) * Math.PI / 180;
+        let specs = sides.map((x, i) => {
+            if (x.player) return { player: x.player, lead: x.lead };
+            let at = x.npc ? null : { x: p0.x - Math.sin(yaw) * 8 + (i >= 2 ? 1.6 : 0), y: p0.y, z: p0.z + Math.cos(yaw) * 8 };
+            return { npc: x.npc || null, at: at, name: x.name || (x.npc ? x.npc.customName || x.npc.name : "Trainer"), team: x.team, ai: x.ai, onEnd: x.onEnd, keepState: x.keepState };
+        });
+        let kind = specs.every((x) => x.player) ? "pvp" : "npc";
+        return BT.start({ kind: kind, format: "multi", sides: specs, center: c, rewards: opts.rewards });
+    };
+
+    // multi battle teams: /pokebattle team <player> invites a partner, a team then challenges another team
+    const TEAMS = {}, TEAM_INVITES = {};
+    BT.partner = function (p) { let u = TEAMS[p.uuid]; let q = u ? RM.online(u) : null; if (!q && u) { delete TEAMS[p.uuid]; delete TEAMS[u]; } return q; };
+    BT.teamInvite = function (p, q) {
+        if (!q || q.uuid === p.uuid) { RM.msg(p, "&cNo such player."); return; }
+        if (BT.partner(p)) { RM.msg(p, "&cYou already have a partner. /pokebattle team leave first."); return; }
+        if (BT.partner(q)) { RM.msg(p, "&c" + q.name + " already has a partner."); return; }
+        if (TEAM_INVITES[p.uuid] && TEAM_INVITES[p.uuid].from === q.uuid) { BT.teamAccept(p); return; }
+        TEAM_INVITES[q.uuid] = { from: p.uuid, at: Date.now() };
+        RM.msg(p, "&7Team invite sent to &f" + q.name + "&7.");
+        q.tellRich([RM.cfg("prefix", ""), "&f" + p.name + " &ewants to team up for multi battles! ", { text: "&a[Accept]", command: "/pokebattle team accept", hover: "Team up" }]);
+    };
+    BT.teamAccept = function (p) {
+        let c = TEAM_INVITES[p.uuid];
+        delete TEAM_INVITES[p.uuid];
+        let q = c && Date.now() - c.at < 60000 ? RM.online(c.from) : null;
+        if (!q) { RM.msg(p, "&cYou have no team invite."); return; }
+        if (BT.partner(p) || BT.partner(q)) { RM.msg(p, "&cOne of you already has a partner."); return; }
+        TEAMS[p.uuid] = q.uuid; TEAMS[q.uuid] = p.uuid;
+        RM.msg(p, "&aYou teamed up with &f" + q.name + "&a."); RM.msg(q, "&f" + p.name + " &ateamed up with you.");
+    };
+    BT.teamLeave = function (p) {
+        let q = BT.partner(p);
+        if (!q) { RM.msg(p, "&7You have no partner."); return; }
+        delete TEAMS[p.uuid]; delete TEAMS[q.uuid];
+        RM.msg(p, "&7You left the team."); RM.msg(q, "&7" + p.name + " left your team.");
+    };
+
     const CHALLENGES = {};
     BT.challenge = function (p, q, format) {
         if (!q || q.uuid === p.uuid) return;
+        if (format === "multi") {
+            let pa = BT.partner(p), qa = q ? BT.partner(q) : null;
+            if (!pa) { RM.msg(p, "&cTeam up first: /pokebattle team <player>."); return; }
+            if (!qa) { RM.msg(p, "&c" + q.name + " has no partner."); return; }
+            if (pa.uuid === q.uuid) { RM.msg(p, "&cThat's your partner."); return; }
+        }
         format = SLOTS[format] ? format : "singles";
         if (BT.of(p) || BT.of(q)) { RM.msg(p, "&cOne of you is already battling."); return; }
         if (p.dimension !== q.dimension || p.distanceTo(q) > RM.cfg("battle.pvpMaxDistance", 32)) { RM.msg(p, "&c" + q.name + " is too far away."); return; }
@@ -1352,6 +1507,12 @@ RM.battle = {};
         let q = RM.online(c.from);
         if (!q) { RM.msg(p, "&cThat player left."); return; }
         if (!RM.store.firstAble(p)) { RM.msg(p, "&cYou don't have a Pokemon that can battle."); return; }
+        if (c.format === "multi") {
+            let qa = BT.partner(q), pa = BT.partner(p);
+            if (!qa || !pa) { RM.msg(p, "&cBoth teams need two players."); return; }
+            if (!BT.startMulti([{ player: q }, { player: p }, { player: qa }, { player: pa }])) RM.msg(p, "&cThe battle couldn't start (is everyone free, with a Pokemon that can battle?).");
+            return;
+        }
         if (!BT.start({ kind: "pvp", format: c.format, a: { player: q }, b: { player: p }, center: { dim: p.dimension, x: (p.x + q.x) / 2, y: p.y, z: (p.z + q.z) / 2 } })) RM.msg(p, "&cThe battle couldn't start.");
     };
     BT.deny = function (p) { let c = CHALLENGES[p.uuid]; delete CHALLENGES[p.uuid]; if (c) { let q = RM.online(c.from); if (q) RM.msg(q, "&c" + p.name + " declined the battle."); RM.msg(p, "&7Declined."); } };
@@ -1367,16 +1528,16 @@ RM.battle = {};
             B.sides.forEach((S) => {
                 if (!S.uuid || B.over) return;
                 let p = RM.online(S.uuid);
-                if (!p || !p.isAlive()) { BT.end(B, B.kind === "wild" ? -1 : 1 - S.i, "left"); return; }
+                if (!p || !p.isAlive()) { BT.end(B, B.kind === "wild" ? -1 : foeOf(B, S).i, "left"); return; }
                 if (p.dimension !== B.center.dim || Math.sqrt((p.x - B.center.x) * (p.x - B.center.x) + (p.z - B.center.z) * (p.z - B.center.z)) > far) {
                     if (B.kind === "wild") { RM.msg(p, "&7You left the battle."); BT.end(B, -1, "fled"); }
-                    else { RM.msg(p, "&7You left the battle."); BT.end(B, 1 - S.i, "left"); }
+                    else { RM.msg(p, "&7You left the battle."); BT.end(B, foeOf(B, S).i, "left"); }
                 }
             });
             let wild = B.sides.find((S) => S.kind === "wild");
             if (wild && !B.over && B.how !== "caught" && !RPG.world.entityByUuid(wild.wildEntity)) BT.end(B, -1, "cancelled");
         });
     });
-    RPG.on("playerLeave", (p) => { let B = BT.of(p); if (B && !B.over) { let S = sideOf(B, p); BT.end(B, B.kind === "wild" ? -1 : 1 - S.i, "left"); } });
+    RPG.on("playerLeave", (p) => { let B = BT.of(p); if (B && !B.over) { let S = sideOf(B, p); BT.end(B, B.kind === "wild" ? -1 : foeOf(B, S).i, "left"); } });
     RPG.net.on("rm_battle", (p, d) => BT.choose(p, d));
 })();

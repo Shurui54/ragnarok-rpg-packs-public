@@ -8,8 +8,9 @@
 //  Saplings grow into apricorn trees like vanilla saplings (light 9+, two growth steps, bone meal helps). A tree is
 //  Cobblemon's shape: a five-log trunk in layered leaves with up to eight apricorns hanging off the leaves. Apricorns
 //  ripen through four stages on random ticks (one in five), and a ripe one is picked with a right-click (or broken)
-//  for its apricorn, with Cobblemon's one-in-ten chance of a sapling too (Cobblemon drops a seed that is planted as
-//  the sapling; here the sapling itself drops). New chunks in Cobblemon's apricorn biomes grow trees with
+//  for its apricorn, with Cobblemon's one-in-ten chance of an apricorn seed too, which is planted on dirt or grass as
+//  the sapling (the sapling block drops its seed again). Leaves with no apricorn log within six blocks decay, unless
+//  a player placed them, as vanilla leaves do. New chunks in Cobblemon's apricorn biomes grow trees with
 //  Cobblemon's rarity: one chunk in eight, times 1 (dense), 0.1 (normal) or 0.01 (sparse biomes).
 // =====================================================================================
 
@@ -17,7 +18,8 @@ RM.CFG_APRICORN = RPG.config.define("ragnamon_apricorns", {
     generateTrees: { default: true, comment: "Grow apricorn trees in new chunks of Cobblemon's apricorn biomes" },
     baseApricornTreeGenerationChance: { default: 0.1, min: 0, max: 1, comment: "Cobblemon's baseApricornTreeGenerationChance (per chunk, after its 1-in-8 rarity, times the biome's density)" },
     ripenChance: { default: 0.2, min: 0, max: 1, comment: "Chance a random tick ripens an apricorn one stage (Cobblemon: 1 in 5)" },
-    saplingDropChance: { default: 0.1, min: 0, max: 1, comment: "Chance picking a ripe apricorn also gives a sapling (Cobblemon's seed chance)" }
+    saplingDropChance: { default: 0.1, min: 0, max: 1, comment: "Chance picking a ripe apricorn also gives its seed (Cobblemon's seed chance)" },
+    leafDecay: { default: true, comment: "Apricorn leaves far from a log decay like vanilla leaves (player-placed leaves never do)" }
 });
 
 RM.apricorns = {};
@@ -41,16 +43,26 @@ RM.apricorns = {};
     function itemName(n, fallback) { return (RM.ITEMS[n] || {}).n || fallback; }
     function title(c) { return c.charAt(0).toUpperCase() + c.slice(1); }
 
+    // Cobblemon's apricorn seeds: planted on dirt, grass or farmland they become the sapling
+    A.seedIds = {};
+    COLORS.forEach((c) => {
+        let ref = RPG.items.define("rm_" + c + "_apricorn_seed", { name: title(c) + " Apricorn Seed", model: "ragnamon:rpg/item/apricorn_seeds/" + c + "_apricorn_seed", tab: "RagnaMon", maxStack: 64,
+            onUseOnBlock: (p, x, y, z, face) => A.plantSeed(p, c, x, y, z, face) });
+        A.seedIds[c] = "ragnarok_rpg:" + (RPG.items.id("rm_" + c + "_apricorn_seed") || ref);
+    });
     reg("rm_apricorn_log", { kind: "log" }, { name: "Apricorn Log", model: MODEL + "apricorn_log", rotation: "axis", shape: "full", hardness: 2, sound: "wood", drops: "self" });
     reg("rm_apricorn_planks", { kind: "planks" }, { name: "Apricorn Planks", model: MODEL + "apricorn_planks", shape: "full", hardness: 2, sound: "wood", drops: "self" });
     reg("rm_apricorn_leaves", { kind: "leaves" }, { name: "Apricorn Leaves", model: MODEL + "apricorn_leaves", shape: "full", decor: true, renderType: "cutout",
         hardness: 0.2, sound: "azalea_leaves", drops: [{ item: "minecraft:stick", count: 1, chance: 0.05 }],
-        onBreak: (p, x, y, z) => { if (p) RPG.schedule(1, () => A.dropLoose(p.dimension, x, y, z)); } });
+        onBreak: (p, x, y, z) => { if (p) RPG.schedule(1, () => A.dropLoose(p.dimension, x, y, z)); },
+        // vanilla's persistent leaves: placed by a player, they never decay
+        onPlace: (p, x, y, z) => { if (p) RPG.world.setBlockData(p.dimension, x, y, z, { p: 1 }); },
+        onRandomTick: (dim, x, y, z) => A.leafTick(dim, x, y, z) });
     COLORS.forEach((c) => {
         let fruit = "rm_" + c + "_apricorn";
         reg("rm_" + c + "_apricorn_sapling", { kind: "sapling", color: c }, {
             name: title(c) + " Apricorn Sapling", model: MODEL + c + "_apricorn_sapling", shape: "plant", decor: true, renderType: "cutout",
-            hardness: 0, sound: "grass", drops: "self", support: ["#minecraft:dirt", "minecraft:farmland"],
+            hardness: 0, sound: "grass", drops: [{ item: "rm_" + c + "_apricorn_seed", count: 1 }], support: ["#minecraft:dirt", "minecraft:farmland"],
             useWith: ["minecraft:bone_meal"],
             onUse: (p, x, y, z) => A.boneMeal(p, x, y, z),
             onRandomTick: (dim, x, y, z) => A.saplingTick(dim, x, y, z, c)
@@ -63,13 +75,51 @@ RM.apricorns = {};
                 rotation: "horizontal", decor: true, renderType: "cutout", hardness: 0.2, sound: "wood", collision: false,
                 // Cobblemon's shapes, facing north here: the fruit hangs off the south side of its block
                 shape: [[6.5 - age * 0.5, 8 - age * 1.5, 13 - age, 9.5 + age * 0.5, 11 + age * 0.5, 16]],
-                drops: ripe ? [{ item: fruit, count: 1 }, { item: "rm_" + c + "_apricorn_sapling", count: 1, chance: RM.CFG_APRICORN.get("saplingDropChance") }] : "none",
+                drops: ripe ? [{ item: fruit, count: 1 }, { item: "rm_" + c + "_apricorn_seed", count: 1, chance: RM.CFG_APRICORN.get("saplingDropChance") }] : "none",
                 onUse: ripe ? (p, x, y, z) => A.pick(p, x, y, z) : (p, x, y, z) => A.boneMeal(p, x, y, z)
             };
             if (!ripe) { def.onRandomTick = (dim, x, y, z) => A.ripenTick(dim, x, y, z); def.useWith = ["minecraft:bone_meal"]; }
             reg("rm_" + c + "_apricorn_" + age, { kind: "apricorn", color: c, age: age }, def);
         }
     });
+    A.plantSeed = function (p, c, x, y, z, face) {
+        if (face !== "up") return false;
+        let dim = p.dimension, soil = RPG.world.getBlock(dim, x, y, z);
+        if (soil !== "minecraft:farmland" && !RPG.tags.has("block", soil, "minecraft:dirt")) return false;
+        if (!RPG.world.isReplaceable(dim, x, y + 1, z)) return false;
+        RPG.world.setBlock(dim, x, y + 1, z, A.ids["rm_" + c + "_apricorn_sapling"]);
+        if (p.getGameMode() !== "creative") p.takeItem("rm_" + c + "_apricorn_seed", 1);
+        RPG.world.sound(dim, "minecraft:block.grass.place", x + 0.5, y + 1, z + 0.5, 1, 1);
+        return true;
+    };
+    /** Vanilla's leaf decay: no apricorn log within six steps through leaves, and not placed by a player. */
+    A.leafTick = function (dim, x, y, z) {
+        if (!RM.CFG_APRICORN.get("leafDecay")) return;
+        let d = RPG.world.getBlockData(dim, x, y, z);
+        if (d && d.p) return;
+        if (A.nearLog(dim, x, y, z, 6)) return;
+        RPG.world.setBlock(dim, x, y, z, "minecraft:air");
+        if (Math.random() < 0.05) RPG.world.dropItem(dim, x + 0.5, y + 0.5, z + 0.5, "minecraft:stick", 1);
+        A.dropLoose(dim, x, y, z);
+    };
+    A.nearLog = function (dim, x, y, z, max) {
+        let seen = {}, q = [[x, y, z, 0]], log = A.ids.rm_apricorn_log, lv = leavesId();
+        seen[x + "," + y + "," + z] = 1;
+        while (q.length) {
+            let c = q.shift();
+            if (c[3] >= max) continue;
+            for (let k = 0; k < 6; k++) {
+                let nx = c[0] + (k === 0 ? 1 : k === 1 ? -1 : 0), ny = c[1] + (k === 2 ? 1 : k === 3 ? -1 : 0), nz = c[2] + (k === 4 ? 1 : k === 5 ? -1 : 0);
+                let key = nx + "," + ny + "," + nz;
+                if (seen[key]) continue;
+                seen[key] = 1;
+                let id = RPG.world.getBlock(dim, nx, ny, nz);
+                if (id === log) return true;
+                if (id === lv) q.push([nx, ny, nz, c[3] + 1]);
+            }
+        }
+        return false;
+    };
     RPG.tags.add("block", "minecraft:logs_that_burn", [A.ids.rm_apricorn_log]);
     RPG.tags.add("item", "minecraft:logs_that_burn", [A.ids.rm_apricorn_log]);
     RPG.tags.add("block", "minecraft:planks", [A.ids.rm_apricorn_planks]);
@@ -114,7 +164,7 @@ RM.apricorns = {};
         if (!b || b.kind !== "apricorn" || b.age < 3) return;
         RPG.world.setBlock(dim, x, y, z, apricornId(b.color, 0) + "[facing=" + b.facing + "]");
         RPG.world.dropItem(dim, x + 0.5, y + 0.4, z + 0.5, "rm_" + b.color + "_apricorn", 1);
-        if (Math.random() < RM.CFG_APRICORN.get("saplingDropChance")) RPG.world.dropItem(dim, x + 0.5, y + 0.4, z + 0.5, A.ids["rm_" + b.color + "_apricorn_sapling"], 1);
+        if (Math.random() < RM.CFG_APRICORN.get("saplingDropChance")) RPG.world.dropItem(dim, x + 0.5, y + 0.4, z + 0.5, A.seedIds[b.color], 1);
         RPG.world.sound(dim, "minecraft:block.wood.break", x + 0.5, y + 0.5, z + 0.5, 0.7, 1.2);
         RM.fire("apricornPicked", p, b.color);
     };

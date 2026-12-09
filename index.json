@@ -300,13 +300,13 @@
     {
       "id": "ragnamon",
       "name": "RagnaMon",
-      "version": "0.3.0",
-      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles and triples) with move visuals against wild Pokemon, players and NPC trainers, regional forms, evolution, apricorn trees, berry plants, pastures, breeding and eggs, riding, fossils, the Pokedex, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
+      "version": "0.3.1",
+      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles, triples and 2v2 multi battles) with move visuals, Mega Evolution, Terastallization, Z-Moves and Dynamax against wild Pokemon, players and NPC trainers, Cobblemon's NPCs and dialogues, regional forms, evolution, apricorn trees, berry plants, pastures, breeding and eggs, riding, fossils, the Pokedex with regional dexes and scanner, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
       "author": "Ragnarok Studios",
       "license": "MPL-2.0 (scripts); Cobblemon art in ragnamonpack is CC BY-NC 3.0",
-      "file": "addons/ragnamon-0.3.0.zip",
-      "size": 1005486,
-      "sha256": "fa0a3c0a4f36728b7fe7b6773908564ac85fc0a237a950f80d11c38ee93b7b30",
+      "file": "addons/ragnamon-0.3.1.zip",
+      "size": 1058243,
+      "sha256": "93de07c584d55e0dd7b8bcbab814ad7b1a4c4f78278caa9ba90416e6094744f7",
       "tags": [
         "pokemon",
         "cobblemon",
@@ -403,13 +403,13 @@
     {
       "id": "ragnamonpack",
       "name": "RagnaMon art",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Cobblemon's Pokemon models, animations, textures and cries, plus its items, GUI and block art, used by RagnaMon. CC BY-NC 3.0, credits in CREDITS.md.",
       "parts": [
         {
-          "file": "assets/ragnamonpack-1.1.0.zip",
-          "size": 49309904,
-          "sha256": "649c22ef034bebd9e18f635c9a3570341c04e0ca3347df02c8379f201fa582ea"
+          "file": "assets/ragnamonpack-1.1.1.zip",
+          "size": 49378253,
+          "sha256": "38898a9e4a55a795c6ce64e944628923393eefa6f3630c83008b8da91107a269"
         }
       ],
       "icon": "icons/ragnamonpack.png",

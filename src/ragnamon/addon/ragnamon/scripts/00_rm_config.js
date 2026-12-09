@@ -27,7 +27,9 @@ RM.CFG = RPG.config.define("ragnamon", {
     awardExperienceToFaintedPokemon: { default: false, comment: "Fainted participants still get experience" },
     allowExperienceFromPvP: { default: true, comment: "Player battles give experience" },
     awardExperienceOnBattleLoss: { default: false, comment: "Experience is given even when the other side wasn't fully knocked out (Cobblemon's default: false)" },
-    defaultKeyItems: { default: [], comment: "Key items every player has, e.g. [\"tera_orb\", \"key_stone\"] (tera_orb allows Terastallization, key_stone Mega Evolution)" },
+    defaultKeyItems: { default: [], comment: "Key items every player has, e.g. [\"tera_orb\", \"key_stone\"] (tera_orb: Terastallization, key_stone: Mega Evolution, z_ring: Z-Moves, dynamax_band: Dynamax)" },
+    megaStoneChestChance: { default: 0.03, min: 0, max: 1, comment: "Chance a loot chest also holds a Mega Stone" },
+    zCrystalChestChance: { default: 0.03, min: 0, max: 1, comment: "Chance a loot chest also holds a Z-Crystal" },
     luckyEggMultiplier: { default: 1.5, min: 0, max: 100, comment: "Experience multiplier for a Pokemon holding a Lucky Egg" },
     defaultBoxCount: { default: 40, min: 1, max: 100, integer: true, comment: "PC boxes every player has (30 Pokemon each)" },
     riding: {
@@ -69,6 +71,7 @@ RM.CFG = RPG.config.define("ragnamon", {
         sendOutAfterBattle: { default: true, comment: "Your lead walks out with you again after a battle" },
         playerDamagePokemon: { default: true, comment: "Players can hurt wild Pokemon by hitting them (outside battles)" },
         maxSpectateDistance: { default: 64, min: 4, max: 512, comment: "Furthest a player can be from a battle to watch it (/spectatebattle)" },
+        dynamax: { default: false, comment: "Singles and doubles battles run on the simulator's Gen 8 rules, the only ones with Dynamax (and without Terastallization)" },
         moveEffects: { default: true, comment: "Move visuals in battles (projectiles, beams, impacts, weather and terrain); players can also turn them down on their own computer" }
     },
     healing: {
@@ -102,7 +105,7 @@ RM.uid = function () { return (Date.now().toString(36) + Math.floor(Math.random(
 // Hooks other addons use (a server's own RagnaMon tweaks): RM.hooks.<name>.push(fn). See scripts/90_rm_api.js.
 RM.hooks = RM.hooks || {};
 ["spawn", "capture", "captureAttempt", "battleStart", "battleEnd", "faint", "evolve", "levelUp", "learnMove", "starter",
- "experience", "release", "heal", "sendOut", "recall", "create", "moveUsed", "turnEnd", "ride", "eggCollect", "hatch", "berryHarvest", "berryMutation", "fossilRevived"].forEach((k) => { RM.hooks[k] = RM.hooks[k] || []; });
+ "experience", "release", "heal", "sendOut", "recall", "create", "moveUsed", "turnEnd", "ride", "eggCollect", "hatch", "berryHarvest", "berryMutation", "fossilRevived", "npcInteract", "npcBattle", "npcBattleEnd", "dialogueOpen", "formChange", "scan"].forEach((k) => { RM.hooks[k] = RM.hooks[k] || []; });
 /** Runs every hook of a kind; returns false when any hook returned false (vetoed), else the last non-undefined value. */
 RM.fire = function (kind) {
     let args = Array.prototype.slice.call(arguments, 1), out, veto = false;

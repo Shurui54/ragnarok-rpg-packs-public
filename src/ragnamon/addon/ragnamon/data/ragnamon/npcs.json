@@ -1,0 +1,1762 @@
+{
+ "_notice": "classes.standard, presets.battler_test and dialogues npc-example and example are Cobblemon's (Copyright (C) 2023 Cobblemon Contributors, MPL-2.0), renamed into the ragnamon namespace; the rest is RagnaMon's own.",
+ "classes": {
+  "ragnamon:standard": {
+   "hitbox": "player",
+   "presets": [],
+   "variation": {
+    "dirt": [
+     "clean",
+     "slightly_dirty",
+     "dirty",
+     "filthy"
+    ],
+    "net": {
+     "type": "weighted",
+     "options": [
+      {
+       "aspect": "green",
+       "weight": 10
+      },
+      {
+       "aspect": "blue",
+       "weight": 5
+      },
+      {
+       "aspect": "red",
+       "weight": 1
+      }
+     ]
+    }
+   },
+   "config": [
+    {
+     "variableName": "challenge_cooldown",
+     "displayName": "Cooldown",
+     "description": "How long in ticks the NPC will be un-challengable from that player's last challenge.",
+     "type": "NUMBER",
+     "defaultValue": "5"
+    },
+    {
+     "variableName": "can_rechallenge",
+     "displayName": "Rechallenging",
+     "description": "This NPC can be battled multiple times.",
+     "type": "BOOLEAN",
+     "defaultValue": true
+    },
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "Hello! I am a Cobblemon trainer. Would you like to challenge me?"
+    },
+    {
+     "variableName": "challenge_text",
+     "displayName": "Challenge Text",
+     "description": "The text that displays on the challenge option.",
+     "type": "TEXT",
+     "defaultValue": "Would you like to challenge me?"
+    },
+    {
+     "variableName": "challenge_accepted_text",
+     "displayName": "Accept Text",
+     "description": "The text that appears right before the challenge starts.",
+     "type": "TEXT",
+     "defaultValue": "Great! Let's battle!"
+    },
+    {
+     "variableName": "challenge_rejected_text",
+     "displayName": "Reject Text",
+     "description": "The text that appears when the player rejects the challenge.",
+     "type": "TEXT",
+     "defaultValue": "That's too bad. Maybe next time!"
+    },
+    {
+     "variableName": "challenge_cooldown_text",
+     "displayName": "Cooling Down Text",
+     "description": "The text that is displayed while the cooldown is in effect.",
+     "type": "TEXT",
+     "defaultValue": "I'm sorry, but I'm not ready for another battle yet. Please come back later."
+    }
+   ],
+   "names": [
+    "Red",
+    "Green",
+    "Blue",
+    "Yellow"
+   ],
+   "interaction": {
+    "type": "dialogue",
+    "dialogue": "ragnamon:npc-example"
+   },
+   "battleConfiguration": {
+    "canChallenge": true
+   },
+   "autoHealParty": false,
+   "skill": 5,
+   "party": {
+    "type": "simple",
+    "pokemon": [
+     "spiritomb level=100 pokeball=master_ball held_item=ragnamon:sitrus_berry ability=pressure nature=jolly moves=darkpulse,shadowball,willowisp,suckerpunch hp_iv=31 attack_iv=31 defence_iv=31 special_attack_iv=31 special_defence_iv=31 speed_iv=31 hp_ev=252 special_attack_ev=252 speed_ev=6",
+     "porygonz level=100 pokeball=great_ball held_item=ragnamon:life_orb ability=adaptability nature=timid moves=hyperbeam,shadowball,icebeam,thunderbolt hp_iv=31 attack_iv=31 defence_iv=31 special_attack_iv=31 special_defence_iv=31 speed_iv=31 hp_ev=6 special_attack_ev=252 speed_ev=252",
+     "togekiss level=100 pokeball=ultra_ball held_item=ragnamon:leftovers ability=serenegrace nature=timid moves=airslash,dazzlinggleam,aurasphere,thunderwave hp_iv=31 attack_iv=31 defence_iv=31 special_attack_iv=31 special_defence_iv=31 speed_iv=31 hp_ev=6 special_attack_ev=252 speed_ev=252",
+     "lucario level=100 pokeball=dive_ball held_item=ragnamon:focus_sash ability=innerfocus nature=jolly moves=closecombat,meteormash,earthquake,extremespeed hp_iv=31 attack_iv=31 defence_iv=31 special_attack_iv=31 special_defence_iv=31 speed_iv=31 hp_ev=6 attack_ev=252 speed_ev=252",
+     "milotic level=100 pokeball=love_ball held_item=ragnamon:flame_orb ability=marvelscale nature=bold moves=recover,mirrorcoat,icebeam,scald hp_iv=31 attack_iv=31 defence_iv=31 special_attack_iv=31 special_defence_iv=31 speed_iv=31 hp_ev=252 defence_ev=252 special_attack_ev=6",
+     "garchomp level=100 pokeball=quick_ball held_item=ragnamon:yache_berry ability=roughskin nature=jolly moves=dragonclaw,earthquake,swordsdance,poisonjab hp_iv=31 attack_iv=31 defence_iv=31 special_attack_iv=31 special_defence_iv=31 speed_iv=31 hp_ev=6 attack_ev=252 speed_ev=252"
+    ]
+   },
+   "skin": "steve"
+  },
+  "ragnamon:youngster": {
+   "names": [
+    "Joey",
+    "Ben",
+    "Calvin",
+    "Timmy",
+    "Dan"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "kai",
+   "party": {
+    "type": "pool",
+    "minPokemon": 2,
+    "maxPokemon": 3,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "rattata",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "pidgey",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "sentret",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "zigzagoon",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "bidoof",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "starly",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "raticate",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "pidgeotto",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "furret",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "linoone",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "bibarel",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "staravia",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "raticate",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "pidgeot",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "furret",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "linoone",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "staraptor",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "bibarel",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     }
+    ]
+   },
+   "skill": 3,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "Hey! You look like a trainer! Let's battle!"
+    }
+   ]
+  },
+  "ragnamon:lass": {
+   "names": [
+    "Robin",
+    "Haley",
+    "Crissy",
+    "Anne",
+    "Mia"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "alex:slim",
+   "party": {
+    "type": "pool",
+    "minPokemon": 2,
+    "maxPokemon": 3,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "jigglypuff",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "clefairy",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "oddish",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "skitty",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "marill",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "eevee",
+      "weight": 10,
+      "npcLevels": "1-15",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "jigglypuff",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "clefairy",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "gloom",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "skitty",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "azumarill",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "eevee",
+      "weight": 10,
+      "npcLevels": "16-35",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "wigglytuff",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "clefable",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "vileplume",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "delcatty",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "azumarill",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "sylveon",
+      "weight": 10,
+      "npcLevels": "36-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     }
+    ]
+   },
+   "skill": 3,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "Oh, a trainer! My cute Pokemon would love to battle yours!"
+    }
+   ]
+  },
+  "ragnamon:bug_catcher": {
+   "names": [
+    "Rick",
+    "Doug",
+    "Greg",
+    "Wade",
+    "Sammy"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "efe",
+   "party": {
+    "type": "pool",
+    "minPokemon": 2,
+    "maxPokemon": 3,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "weedle",
+      "weight": 10,
+      "npcLevels": "1-8",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "caterpie",
+      "weight": 10,
+      "npcLevels": "1-8",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "wurmple",
+      "weight": 10,
+      "npcLevels": "1-8",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "nincada",
+      "weight": 10,
+      "npcLevels": "1-8",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "scatterbug",
+      "weight": 10,
+      "npcLevels": "1-8",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "kakuna",
+      "weight": 10,
+      "npcLevels": "9-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "metapod",
+      "weight": 10,
+      "npcLevels": "9-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "silcoon",
+      "weight": 10,
+      "npcLevels": "9-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "cascoon",
+      "weight": 10,
+      "npcLevels": "9-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "spewpa",
+      "weight": 10,
+      "npcLevels": "9-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "beedrill",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "butterfree",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "beautifly",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "dustox",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "vivillon",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "scyther",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     }
+    ]
+   },
+   "skill": 3,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "My net caught some great bugs today! Want to see them?"
+    }
+   ]
+  },
+  "ragnamon:hiker": {
+   "names": [
+    "Marcos",
+    "Clark",
+    "Russell",
+    "Anthony",
+    "Gil"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "makena",
+   "party": {
+    "type": "pool",
+    "minPokemon": 2,
+    "maxPokemon": 4,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "geodude",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "machop",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "onix",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "roggenrola",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "rhyhorn",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "nosepass",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "graveler",
+      "weight": 10,
+      "npcLevels": "21-40",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "machoke",
+      "weight": 10,
+      "npcLevels": "21-40",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "onix",
+      "weight": 10,
+      "npcLevels": "21-40",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "boldore",
+      "weight": 10,
+      "npcLevels": "21-40",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "rhydon",
+      "weight": 10,
+      "npcLevels": "21-40",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "probopass",
+      "weight": 10,
+      "npcLevels": "21-40",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "golem",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "machamp",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "steelix",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "gigalith",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "rhyperior",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "probopass",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     }
+    ]
+   },
+   "skill": 3,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "The mountains made my Pokemon tough as rock!"
+    }
+   ]
+  },
+  "ragnamon:fisherman": {
+   "names": [
+    "Ralph",
+    "Wade",
+    "Andrew",
+    "Barny",
+    "Ned"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "noor",
+   "party": {
+    "type": "pool",
+    "minPokemon": 2,
+    "maxPokemon": 4,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "magikarp",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "tentacool",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "goldeen",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "horsea",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "remoraid",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "poliwag",
+      "weight": 10,
+      "npcLevels": "1-20",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "gyarados",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "tentacruel",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "seaking",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "seadra",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "octillery",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "poliwhirl",
+      "weight": 10,
+      "npcLevels": "21-100",
+      "selectableTimes": 2,
+      "levelVariation": 2
+     }
+    ]
+   },
+   "skill": 3,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "Never mind the fish! I've hooked a trainer!"
+    }
+   ]
+  },
+  "ragnamon:ace_trainer": {
+   "names": [
+    "Allen",
+    "Lola",
+    "Quinn",
+    "Jake",
+    "Shannon"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "sunny:slim",
+   "party": {
+    "type": "pool",
+    "minPokemon": 3,
+    "maxPokemon": 5,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "growlithe",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "vulpix",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "staryu",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "abra",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "houndour",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "riolu",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "gible",
+      "weight": 10,
+      "npcLevels": "1-30",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "arcanine",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "ninetales",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "starmie",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "kadabra",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "houndoom",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "lucario",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "gabite",
+      "weight": 10,
+      "npcLevels": "31-54",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "arcanine",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "ninetales",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "starmie",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "alakazam",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "houndoom",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "lucario",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     },
+     {
+      "pokemon": "garchomp",
+      "weight": 10,
+      "npcLevels": "55-100",
+      "selectableTimes": 1,
+      "levelVariation": 2
+     }
+    ]
+   },
+   "skill": 5,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "I train every day. Let's see how strong you are!"
+    }
+   ]
+  },
+  "ragnamon:veteran": {
+   "names": [
+    "Kenji",
+    "Maria",
+    "Kendrick",
+    "Olga",
+    "Victor"
+   ],
+   "presets": [
+    "ragnamon:trainer"
+   ],
+   "skin": "zuri",
+   "party": {
+    "type": "pool",
+    "minPokemon": 4,
+    "maxPokemon": 6,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "eevee",
+      "weight": 10,
+      "npcLevels": "1-40",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "growlithe",
+      "weight": 10,
+      "npcLevels": "1-40",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "dratini",
+      "weight": 10,
+      "npcLevels": "1-40",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "larvitar",
+      "weight": 10,
+      "npcLevels": "1-40",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "bagon",
+      "weight": 10,
+      "npcLevels": "1-40",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "beldum",
+      "weight": 10,
+      "npcLevels": "1-40",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "umbreon",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "arcanine",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "dragonite",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "tyranitar",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "salamence",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "metagross",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "garchomp",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     },
+     {
+      "pokemon": "gyarados",
+      "weight": 10,
+      "npcLevels": "41-100",
+      "selectableTimes": 1,
+      "levelVariation": 3
+     }
+    ]
+   },
+   "skill": 5,
+   "config": [
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "I have seen many battles. Show me yours."
+    }
+   ],
+   "autoHealParty": true
+  }
+ },
+ "presets": {
+  "ragnamon:battler_test": {
+   "interaction": {
+    "type": "dialogue",
+    "dialogue": "ragnamon:npc-example"
+   },
+   "battleConfiguration": {
+    "canChallenge": true
+   },
+   "skill": 5,
+   "party": {
+    "type": "pool",
+    "minPokemon": 4,
+    "maxPokemon": 6,
+    "isStatic": true,
+    "pool": [
+     {
+      "pokemon": "weedle",
+      "weight": 10,
+      "selectableTimes": 2,
+      "npcLevels": "1-8"
+     },
+     {
+      "pokemon": "caterpie",
+      "weight": 5,
+      "npcLevels": "1-8",
+      "selectableTimes": 2
+     },
+     {
+      "pokemon": "wurmple",
+      "weight": 8,
+      "npcLevels": "1-8",
+      "selectableTimes": 2
+     },
+     {
+      "pokemon": "kakuna",
+      "weight": 7,
+      "selectableTimes": 2,
+      "npcLevels": "8-10"
+     },
+     {
+      "pokemon": "metapod",
+      "weight": 7,
+      "npcLevels": "8-10",
+      "selectableTimes": 2
+     },
+     {
+      "pokemon": "silcoon",
+      "weight": 7,
+      "npcLevels": "8-10",
+      "selectableTimes": 2
+     },
+     {
+      "pokemon": "beedrill",
+      "weight": 5,
+      "npcLevels": "10-15",
+      "selectableTimes": 1
+     },
+     {
+      "pokemon": "butterfree",
+      "weight": 5,
+      "npcLevels": "10-15",
+      "selectableTimes": 1
+     },
+     {
+      "pokemon": "dustox",
+      "weight": 5,
+      "npcLevels": "10-15",
+      "selectableTimes": 1
+     }
+    ]
+   }
+  },
+  "ragnamon:trainer": {
+   "interaction": {
+    "type": "dialogue",
+    "dialogue": "ragnamon:trainer"
+   },
+   "battleConfiguration": {
+    "canChallenge": true
+   },
+   "skill": 3,
+   "autoHealParty": true,
+   "config": [
+    {
+     "variableName": "challenge_cooldown",
+     "displayName": "Cooldown",
+     "description": "How long in ticks the NPC will be un-challengable from that player's last challenge.",
+     "type": "NUMBER",
+     "defaultValue": "5"
+    },
+    {
+     "variableName": "can_rechallenge",
+     "displayName": "Rechallenging",
+     "description": "This NPC can be battled multiple times.",
+     "type": "BOOLEAN",
+     "defaultValue": true
+    },
+    {
+     "variableName": "intro_text",
+     "displayName": "Intro Text",
+     "description": "The text that displays on the first page of the dialogue.",
+     "type": "TEXT",
+     "defaultValue": "Hello! I am a Pokemon trainer. Would you like to challenge me?"
+    },
+    {
+     "variableName": "challenge_text",
+     "displayName": "Challenge Text",
+     "description": "The text that displays on the challenge option.",
+     "type": "TEXT",
+     "defaultValue": "Would you like to challenge me?"
+    },
+    {
+     "variableName": "challenge_accepted_text",
+     "displayName": "Accept Text",
+     "description": "The text that appears right before the challenge starts.",
+     "type": "TEXT",
+     "defaultValue": "Great! Let's battle!"
+    },
+    {
+     "variableName": "challenge_rejected_text",
+     "displayName": "Reject Text",
+     "description": "The text that appears when the player rejects the challenge.",
+     "type": "TEXT",
+     "defaultValue": "That's too bad. Maybe next time!"
+    },
+    {
+     "variableName": "challenge_cooldown_text",
+     "displayName": "Cooling Down Text",
+     "description": "The text that is displayed while the cooldown is in effect.",
+     "type": "TEXT",
+     "defaultValue": "I'm sorry, but I'm not ready for another battle yet. Please come back later."
+    },
+    {
+     "variableName": "battle_format",
+     "displayName": "Battle Format",
+     "description": "single, double or triple.",
+     "type": "TEXT",
+     "defaultValue": "single"
+    },
+    {
+     "variableName": "defeat_text",
+     "displayName": "Defeat Text",
+     "description": "Said after the player wins.",
+     "type": "TEXT",
+     "defaultValue": "You're strong! I lost fair and square."
+    },
+    {
+     "variableName": "victory_text",
+     "displayName": "Victory Text",
+     "description": "Said after the player loses.",
+     "type": "TEXT",
+     "defaultValue": "Better luck next time!"
+    }
+   ]
+  }
+ },
+ "dialogues": {
+  "ragnamon:npc-example": {
+   "initializationAction": "(q.npc.is_in_battle_with(q.player) || !q.npc.is_doing_activity('minecraft:idle', 'ragnamon:battling')) ? q.dialogue.close()",
+   "speakers": {
+    "npc": {
+     "name": {
+      "type": "expression",
+      "expression": "q.npc.name"
+     },
+     "face": "q.npc.face(false);"
+    },
+    "player": {
+     "face": "q.player.face();",
+     "name": {
+      "type": "expression",
+      "expression": "q.player.username"
+     }
+    }
+   },
+   "pages": [
+    {
+     "id": "player-chat",
+     "speaker": "player",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "'Hello, I\\'m ' + q.player.username + '!'"
+      }
+     ],
+     "input": "q.dialogue.set_page(q.npc.was_hurt_by(q.player) ? 'hurt-1' : 'npc-chat');"
+    },
+    {
+     "id": "hurt-1",
+     "speaker": "npc",
+     "lines": [
+      "Do you think I'd talk to you after you attacked me!? Get out of here!"
+     ],
+     "input": "q.dialogue.close();"
+    },
+    {
+     "id": "npc-chat",
+     "speaker": "npc",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "'Hello, ' + q.player.username + '! I\\'m ' + q.npc.name + '!'"
+      }
+     ],
+     "input": {
+      "type": "option",
+      "vertical": false,
+      "options": [
+       {
+        "text": "Battle",
+        "value": "battle",
+        "action": [
+         "q.dialogue.close();",
+         "q.npc.start_battle(q.player, 'double');"
+        ],
+        "isSelectable": "c.npc.can_battle;"
+       },
+       {
+        "text": "Trade",
+        "value": "trade",
+        "action": [],
+        "isSelectable": "false"
+       },
+       {
+        "text": "Cancel",
+        "value": "cancel",
+        "action": [
+         "q.dialogue.close()"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "ragnamon:example": {
+   "escapeAction": "q.dialogue.set_page('quitter')",
+   "speakers": {
+    "pikachu": {
+     "name": "Mouse Pok\u00e9mon",
+     "face": {
+      "type": "artificial",
+      "modelType": "pokemon",
+      "identifier": "ragnamon:pikachu",
+      "isLeftSide": false,
+      "aspects": [
+       "shiny"
+      ]
+     }
+    },
+    "player": {
+     "face": "q.player.face(true);",
+     "name": {
+      "type": "expression",
+      "expression": "q.player.username"
+     }
+    }
+   },
+   "pages": [
+    {
+     "id": "player-chat",
+     "speaker": "player",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "'Hello, I\\'m ' + q.player.username + '!'"
+      }
+     ]
+    },
+    {
+     "speaker": "pikachu",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "'Nice to meet you, ' + q.player.username + '! Welcome to the world of dialogues!'"
+      }
+     ]
+    },
+    {
+     "id": "intro",
+     "speaker": "pikachu",
+     "lines": [
+      "Do you want to learn more?"
+     ],
+     "input": {
+      "type": "option",
+      "vertical": false,
+      "options": [
+       {
+        "text": "Yes",
+        "value": "yes",
+        "action": [
+         "v.player_response = 'That sounds great!';",
+         "v.next_page = 'page1';",
+         "q.dialogue.set_page('player-surrogate');"
+        ]
+       },
+       {
+        "text": "No",
+        "value": "no",
+        "action": [
+         "v.player_response = 'No, I really don\\'t care.';",
+         "v.next_page = 'quitter';",
+         "q.dialogue.set_page('player-surrogate');"
+        ]
+       },
+       {
+        "text": "Sword!",
+        "value": "sword",
+        "isVisible": "q.player.main_held_item.is_of('minecraft:iron_sword')",
+        "isSelectable": "q.player.data.scared_npc != true;",
+        "action": [
+         "v.player_response = 'How about you die! Muahahaha!';",
+         "v.next_page = 'sword';",
+         "q.dialogue.set_page('player-surrogate');"
+        ]
+       },
+       {
+        "text": "Sword again!",
+        "value": "sword2",
+        "isVisible": "q.player.main_held_item.is_of('minecraft:iron_sword')",
+        "isSelectable": "q.player.data.scared_npc == true;",
+        "action": [
+         "v.player_response = 'How about you die... again! Muahahaha!';",
+         "v.next_page = 'sword-again';",
+         "q.dialogue.set_page('player-surrogate');"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "player-surrogate",
+     "speaker": "player",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "v.player_response;"
+      }
+     ],
+     "input": "q.dialogue.set_page(v.next_page);"
+    },
+    {
+     "id": "page1",
+     "speaker": "pikachu",
+     "lines": [
+      "Well you see, this is a dialogue.",
+      "You can have multiple pages, and each page can have multiple lines."
+     ]
+    },
+    {
+     "id": "page2",
+     "speaker": "pikachu",
+     "lines": [
+      "On an unrelated note, did you know that I'm deeply afraid of iron swords? Anyway, cya!"
+     ],
+     "input": {
+      "type": "auto-continue",
+      "delay": 5,
+      "allowSkip": true,
+      "action": "q.dialogue.close();"
+     }
+    },
+    {
+     "id": "quitter",
+     "speaker": "pikachu",
+     "lines": [
+      "Fine. Be that way."
+     ],
+     "input": "q.dialogue.close();",
+     "escapeAction": "q.dialogue.close();"
+    },
+    {
+     "id": "sword",
+     "speaker": "pikachu",
+     "lines": [
+      "Oh god no, please don't hurt me!"
+     ],
+     "escapeAction": "q.dialogue.input('');",
+     "input": [
+      "t.data = q.player.data();",
+      "t.data.scared_npc = true;",
+      "q.player.save_data();",
+      "q.dialogue.close();"
+     ]
+    },
+    {
+     "id": "sword-again",
+     "speaker": "pikachu",
+     "lines": [
+      "I'm ready for you this time. YOU will die today!"
+     ],
+     "escapeAction": "0",
+     "input": {
+      "type": "option",
+      "vertical": true,
+      "timeout": {
+       "delay": 6,
+       "action": "q.dialogue.input('stand');"
+      },
+      "options": [
+       {
+        "text": "Parry his attack.",
+        "value": "parry",
+        "action": [
+         "v.reaction = 'parry';",
+         "q.dialogue.set_page('sword-again-decided');"
+        ]
+       },
+       {
+        "text": "Stand perfectly still.",
+        "value": "stand",
+        "action": [
+         "v.reaction = 'stand still';",
+         "q.dialogue.set_page('sword-again-decided');"
+        ]
+       },
+       {
+        "text": "Drop your sword.",
+        "value": "drop",
+        "action": [
+         "v.reaction = 'drop your sword';",
+         "q.dialogue.set_page('sword-again-decided');"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "sword-again-decided",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "v.reaction == 'parry' ? 'You parry his attack and kill him.' : (v.reaction == 'stand still' ? 'He kills you.' : 'You drop your sword and he kills you.')"
+      }
+     ],
+     "textColor": "FFFFFF",
+     "background": "ragnamon:textures/gui/dialogue/dialogue_box_info.png",
+     "input": {
+      "type": "auto-continue",
+      "delay": 3,
+      "allowSkip": false,
+      "showTimer": false,
+      "action": "q.dialogue.set_page('sword-again-reaction');"
+     }
+    },
+    {
+     "id": "sword-again-reaction",
+     "speaker": "pikachu",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "'Nah, I\\'m just kidding. Interesting that you chose to ' + v.reaction + ' though.'"
+      }
+     ]
+    },
+    {
+     "id": "name-question",
+     "speaker": "pikachu",
+     "lines": [
+      "Here's a puzzle though... What Pok\u00e9mon am I? Lowercase only."
+     ],
+     "input": {
+      "type": "text",
+      "timeout": {
+       "delay": 10,
+       "action": "q.dialogue.set_page('too-slow');"
+      },
+      "action": [
+       "q.dialogue.set_page('name-speak');",
+       "t.data = q.player.data();"
+      ]
+     }
+    },
+    {
+     "id": "name-speak",
+     "speaker": "player",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "'You are a ' + v.selected_option + ', right?'"
+      }
+     ],
+     "input": "q.dialogue.set_page('name-guess');"
+    },
+    {
+     "id": "name-guess",
+     "speaker": "pikachu",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "v.selected_option == 'pikachu' ? 'Correct! You know things that you shouldn\\'t...' : ('Wrong! I\\'m not a \"' + v.selected_option + '\". Whatever that is.')"
+      }
+     ],
+     "input": {
+      "type": "auto-continue",
+      "delay": 5,
+      "allowSkip": true,
+      "action": "q.dialogue.set_page('farewell');"
+     }
+    },
+    {
+     "id": "farewell",
+     "speaker": "pikachu",
+     "lines": [
+      "Anyway, I'm done with this dialogue. Bye!"
+     ],
+     "input": "q.dialogue.close();"
+    },
+    {
+     "id": "too-slow",
+     "speaker": "pikachu",
+     "lines": [
+      "Don't know? Sad. Well I don't know what you are either, so I guess we're even."
+     ],
+     "input": "q.dialogue.close()"
+    }
+   ]
+  },
+  "ragnamon:trainer": {
+   "initializationAction": "q.npc.is_in_battle_with(q.player) ? q.dialogue.close();",
+   "speakers": {
+    "npc": {
+     "name": {
+      "type": "expression",
+      "expression": "q.npc.name"
+     },
+     "face": "q.npc.face(false);"
+    },
+    "player": {
+     "name": {
+      "type": "expression",
+      "expression": "q.player.username"
+     },
+     "face": "q.player.face();"
+    }
+   },
+   "pages": [
+    {
+     "id": "intro",
+     "speaker": "npc",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "q.npc.config.intro_text"
+      }
+     ],
+     "input": {
+      "type": "option",
+      "vertical": false,
+      "options": [
+       {
+        "text": "Battle!",
+        "value": "battle",
+        "isSelectable": "q.npc.can_battle",
+        "action": "v.block = q.npc.challenge_block(q.player); v.block == '' ? q.dialogue.set_page('accept') : q.dialogue.set_page(v.block == 'cooldown' ? 'cooldown' : 'unable');"
+       },
+       {
+        "text": "Not now",
+        "value": "no",
+        "action": "q.dialogue.set_page('rejected');"
+       }
+      ]
+     }
+    },
+    {
+     "id": "accept",
+     "speaker": "npc",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "q.npc.config.challenge_accepted_text"
+      }
+     ],
+     "input": "q.npc.start_battle(q.player, q.npc.config.battle_format); q.dialogue.close();"
+    },
+    {
+     "id": "rejected",
+     "speaker": "npc",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "q.npc.config.challenge_rejected_text"
+      }
+     ],
+     "input": "q.dialogue.close();"
+    },
+    {
+     "id": "cooldown",
+     "speaker": "npc",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "q.npc.config.challenge_cooldown_text"
+      }
+     ],
+     "input": "q.dialogue.close();"
+    },
+    {
+     "id": "unable",
+     "speaker": "npc",
+     "lines": [
+      {
+       "type": "expression",
+       "expression": "v.block == 'beaten' ? 'You already beat me! I have nothing left to show you.' : (v.block == 'busy' ? 'I\\'m in the middle of a battle!' : (v.block == 'party' ? 'My Pokemon need a rest first.' : 'I don\\'t battle.'))"
+      }
+     ],
+     "input": "q.dialogue.close();"
+    }
+   ]
+  }
+ }
+}

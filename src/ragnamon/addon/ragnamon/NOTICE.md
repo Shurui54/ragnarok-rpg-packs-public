@@ -28,9 +28,25 @@ RagnaMon is an addon for the Ragnarok Modding Toolkit. It is a port of **Cobblem
   converted by `tools/gen_world_data.py`) and fossils (`FossilMultiblockStructure`, the fossil recipes and natural
   materials, converted by the same tool). Cobblemon has no breeding: RagnaMon's eggs follow the main series games'
   daycare rules, with Cobblemon's egg groups and egg moves.
-- RagnaMon's own art, drawn for it and not taken from Cobblemon or anywhere else: the Pokemon Egg and the berry
-  plant models and textures (`tools/ragnamon_art.py`, kept in `asset-packs-src/ragnamonpack/`). They ship in the
-  ragnamonpack under the same licence as the rest of it.
+- Since 0.3.1: NPCs and dialogues. `data/ragnamon/npcs.json` (built by `tools/gen_npcs.py`) holds
+  Cobblemon's `standard` NPC class, its `battler_test` preset and its example dialogues (`data/cobblemon/npcs`,
+  `npc_presets`, `dialogues`, renamed into the `ragnamon` namespace) next to RagnaMon's own trainer classes and
+  trainer dialogue. The NPC classes, presets, party providers and config variables follow Cobblemon's
+  `NPCClass`, `NPCPreset`, `SimpleNPCPartyProvider` and `PoolNPCPartyProvider`; the dialogue runner follows its
+  `Dialogue` JSON (pages, speakers, inputs, timeouts); `scripts/61_rm_molang.js` is RagnaMon's own small MoLang
+  interpreter for the expressions those files use. The dialogue box and NPC editor screens copy the layout of
+  Cobblemon's `DialogueScreen` and `NPCEditorScreen` and use the ragnamonpack's dialogue and NPC textures. The
+  regional Pokedex lists (`data/ragnamon/dexes.json`, built by `tools/gen_dexes.py`) are Cobblemon's
+  `data/cobblemon/dexes`; the Pokedex item and its recipe follow `PokedexItem` and Cobblemon's recipes; the Poke
+  Navigator copies the layout of Cobblemon's `PokeNavScreen`.
+- Since 0.3.1, battle gimmicks: `data/ragnamon/gimmicks.json` (built by `tools/gen_gimmicks.js`) lists the Mega
+  Stones and Z-Crystals of Showdown's item data (MIT). The key items use Cobblemon's ids (`key_stone`, `tera_orb`,
+  `z_ring`, `dynamax_band`); their recipes are RagnaMon's own. `mods/cobblemongen8/` and the Dynamax formats in
+  `data/battle/ragnamon/formats.json` are RagnaMon's own.
+- RagnaMon's own art, drawn for it and not taken from Cobblemon or anywhere else: the Pokemon Egg, the berry plant
+  models and textures, the apricorn seeds, the four key items, the Mega Stones and the Z-Crystals
+  (`tools/ragnamon_art.py`, kept in `asset-packs-src/ragnamonpack/`). They ship in the ragnamonpack under the same
+  licence as the rest of it.
 - Cobblemon's art (models, animations, textures, sounds) is **not** in this addon. It comes from the separate
   `ragnamonpack` art pack, licensed under **Creative Commons Attribution-NonCommercial 3.0** like Cobblemon's
   art, with its own `LICENSE` and `CREDITS.md`. Don't sell it or put it behind a paywall.

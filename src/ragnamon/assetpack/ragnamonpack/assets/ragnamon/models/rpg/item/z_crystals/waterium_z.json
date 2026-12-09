@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "ragnamon:item/z_crystals/waterium_z"
+ }
+}

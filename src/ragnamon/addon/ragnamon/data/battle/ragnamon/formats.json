@@ -34,5 +34,16 @@
   "ruleset": [
    "Wild Alpha"
   ]
+ },
+ {
+  "name": "RagnaMon Dynamax",
+  "mod": "cobblemongen8",
+  "ruleset": []
+ },
+ {
+  "name": "RagnaMon Dynamax Doubles",
+  "mod": "cobblemongen8",
+  "gameType": "doubles",
+  "ruleset": []
  }
 ]

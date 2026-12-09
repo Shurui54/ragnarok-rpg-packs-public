@@ -115,9 +115,40 @@ RM.out = {};
     RPG.keys.define("rm_prev", { name: "Previous party Pokemon", defaultKey: "key.keyboard.up", category: "RagnaMon",
         onPress: (p) => { let n = RM.store.party(p).length; if (n) RM.store.select(p, (RM.store.selected(p) + n - 1) % n); } });
     RPG.keys.define("rm_party", { name: "Party / summary", defaultKey: "m", category: "RagnaMon", onPress: (p) => RM.ui.openParty(p) });
+    // Cobblemon's Poke Navigator (N): a menu of the party (summary) and the Pokedex
+    RPG.keys.define("rm_pokenav", { name: "Poke Navigator", defaultKey: "n", category: "RagnaMon", onPress: (p) => { if (!RM.battle.of(p)) RPG.net.send(p, "rm_open", { screen: "pokenav" }); } });
+    RPG.net.on("rm_nav", (p, d) => {
+        if (!d || RM.battle.of(p)) return;
+        if (d.a === "party") RM.ui.openParty(p);
+        else if (d.a === "dex") RM.ui.openDex(p);
+    });
     // Cobblemon's HidePartyBinding (O): the party overlay hides and comes back
     RPG.keys.define("rm_hide_party", { name: "Hide / show party overlay", defaultKey: "o", category: "RagnaMon", onPress: (p) => RPG.net.send(p, "rm_hud", { toggle: true }) });
 
+    // ---- form changes outside battle: right-click your own sent-out Pokemon holding the item ----
+    // Rotom takes over an appliance (the mainline Rotom Catalog's forms, with vanilla blocks standing in for the
+    // appliances); a redstone dust sends it back out. Server addons add rules with RAGNAMON.formChange.
+    O.FORM_ITEMS = {
+        rotom: { "minecraft:furnace": "heat", "minecraft:cauldron": "wash", "minecraft:packed_ice": "frost", "minecraft:feather": "fan", "minecraft:shears": "mow", "minecraft:redstone": "" }
+    };
+    O.formChange = function (p, e) {
+        let u = e.getVar("rm.u", null), found = u ? RM.store.find(p, u) : null;
+        if (!found || e.hasTag("rm_battle")) return false;
+        let mon = found.mon, rules = O.FORM_ITEMS[mon.sp], id = p.getHeldItem();
+        if (!rules || !id || rules[id] === undefined) return false;
+        let fm = rules[id] || null, sp = RM.species(mon.sp);
+        if (fm && !(sp.fo && sp.fo[fm])) return false;
+        if ((mon.fm || null) === fm) { p.actionbar("&7" + RM.mon.name(mon) + " is already in that form."); return true; }
+        if (fm) mon.fm = fm; else delete mon.fm;
+        RM.store.save(p, mon);
+        RM.store.dirty(p);
+        O.refresh(p, mon);
+        RPG.world.particle(e.dimension, "minecraft:electric_spark", e.x, e.y + 0.6, e.z, 30, 0.5, 0.05);
+        RPG.world.sound(e.dimension, "minecraft:block.beacon.power_select", e.x, e.y, e.z, 0.7, 1.4);
+        RM.msg(p, "&a" + RM.mon.name(mon) + " changed form" + (fm ? " (" + (sp.fo[fm].n || fm) + ")" : "") + "!");
+        RM.fire("formChange", p, mon, fm);
+        return true;
+    };
     RPG.on("entityInteract", (p, e) => {
         if (!e || !RM.world.isPokemon(e)) return;
         let owner = e.getVar("rm.owner", null);
@@ -128,6 +159,7 @@ RM.out = {};
             if (owner === p.uuid && !riders.some((r) => r.uuid === p.uuid)) { if (p.mount(e)) { RM.fire("ride", p, e); return false; } }
             else if (owner !== p.uuid && riders.length && riders[0].uuid === owner) { p.mount(e); return false; }
         }
+        if (owner === p.uuid && !p.isSneaking() && O.formChange(p, e)) return false;
         if (owner === p.uuid) { RM.ui.openSummary(p, e.getVar("rm.u", null)); return false; }
         if (RM.world.isWild(e)) {
             let mon = e.getVar("rm", null);

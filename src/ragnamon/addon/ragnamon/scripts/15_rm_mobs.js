@@ -11,7 +11,7 @@
 //  at it while it is sent out).
 // =====================================================================================
 
-RPG.project.configure({ assetPacks: ["ragnamonpack@1.1.0"] });
+RPG.project.configure({ assetPacks: ["ragnamonpack@1.1.1"] });
 
 RM.world = {};
 (function () {

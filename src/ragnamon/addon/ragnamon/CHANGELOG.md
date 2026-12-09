@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.1 (unreleased)
+- NPC trainers and dialogues as in Cobblemon: NPC classes and presets (Cobblemon's standard class and RagnaMon's
+  youngster, lass, bug catcher, hiker, fisherman, ace trainer and veteran), parties from a fixed list or a
+  level-banded pool, Cobblemon's dialogue box with portraits, options, text input and timers, trainer battles from
+  the dialogue, victory and defeat lines, rematch cooldowns and "already beaten". Admin commands `/spawnnpc`,
+  `/spawnnpcat`, `/npcedit` (an editor screen for name, class, level, skin, config and party), `/npcdelete` and
+  `/opendialogue`. Server addons add classes, presets and dialogues in Cobblemon's JSON shapes.
+- Multi battles: team up with `/pokebattle team <player>` and battle another team with `/pokebattle <player> multi`
+  (2v2, one Pokemon each), or set up a player and a trainer partner against two trainers from a server addon.
+- Battle gimmicks: the Key Stone, Tera Orb, Z-Ring and Dynamax Band are craftable items (carry one, or right-click
+  it once), 46 Mega Stones and 30 Z-Crystals are held items found in loot chests, and the battle screen has Z-Move
+  and Dynamax buttons. Dynamax only works on the Gen 8 rules (`battle.dynamax`), since the battle simulator allows it
+  in no other generation.
+- The Pokedex item in Cobblemon's seven colours (Cobblemon's recipe): right-click to open the Pokedex, or aim at a
+  Pokemon to scan it into your Pokedex. The Pokedex screen now switches between the National dex and Cobblemon's
+  regional dexes.
+- The Poke Navigator (N) opens your party or the Pokedex.
+- Apricorn seeds: picking an apricorn sometimes gives its seed, which you plant to grow a sapling; apricorn leaves
+  far from a log now decay (leaves you placed never do).
+- Rotom changes form outside battle: right-click your sent-out Rotom holding a furnace, cauldron, packed ice,
+  feather or shears; redstone turns it back.
+- The new item art (key items, Mega Stones, Z-Crystals, apricorn seeds) is in ragnamonpack 1.1.1, which this version
+  needs.
+- Fixed: a battle that had already been decided could not be ended from a server addon until its last animations
+  finished, and a trainer whose choice reached a finished battle kept retrying it every tick.
+- New admin commands: `/pokeedit [player] <slot> <properties>` and `/spawnallpokemon [from] [to]`.
+- New hooks for server addons: `npcInteract`, `npcBattle`, `npcBattleEnd`, `dialogueOpen`, `formChange`,
+  `scan`; new API calls for NPCs, dialogues, multi battles and form changes.
+
 ## 0.3.0
 - Battle move visuals: every move now shows an effect, from projectiles, beams and bolts to impacts, contact
   lunges, sound rings and auras, chosen by type and category, with about 200 common moves given their own look.

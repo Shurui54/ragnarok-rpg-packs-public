@@ -17,21 +17,24 @@
     const TABS = ["info", "abilities", "size", "stats", "drops", "moves", "evolution_tree"];
     const TAB_TIP = ["Entry", "Abilities", "Size", "Stats", "Drops", "Moves", "Evolutions"];
     const STAT_NAMES = ["HP", "Attack", "Defence", "Sp. Atk", "Sp. Def", "Speed"];
-    var D = { rows: [], parts: {}, of: 0, sel: null, info: null, tab: 0, scroll: 0, tabScroll: 0, search: "", filtered: [], spin: 0, wanted: null };
+    var D = { rows: [], parts: {}, of: 0, sel: null, info: null, tab: 0, scroll: 0, tabScroll: 0, search: "", filtered: [], spin: 0, wanted: null,
+        all: [], regions: [], region: 0 };
 
     function send(d) { RPG.net.send("rm_ui", d); }
 
     RPG.net.on("rm_dex", (d) => {
-        if (d.part === 0) { D.parts = {}; D.of = d.of; if (d.focus) D.wanted = d.focus; }
+        if (d.part === 0) { D.parts = {}; D.of = d.of; if (d.focus) D.wanted = d.focus; if (d.regions) D.regions = d.regions.map((x) => ({ id: x.id, n: x.n, ids: x.ids ? x.ids.split(",") : [] })); }
         D.parts[d.part] = d.rows;
         if (Object.keys(D.parts).length < D.of) return;
-        D.rows = [];
+        D.all = [];
         for (let i = 0; i < D.of; i++) String(D.parts[i] || "").split("\n").forEach((line) => {
             if (!line) return;
             let f = line.split("|");
-            D.rows.push({ id: f[0], n: f[1], dex: f[2] | 0, t: f[3] ? f[3].split(",") : [], k: f[4] | 0 });
+            D.all.push({ id: f[0], n: f[1], dex: f[2] | 0, t: f[3] ? f[3].split(",") : [], k: f[4] | 0 });
         });
-        filter();
+        // a focused species outside the chosen regional dex shows the National one
+        if (D.wanted && D.region && !regionHas(D.region, D.wanted)) D.region = 0;
+        useRegion(D.region);
         let first = D.wanted ? D.rows.find((r) => r.id === D.wanted) : D.rows.find((r) => r.k > 0) || D.rows[0];
         D.wanted = null;
         if (first) select(first, true);
@@ -58,6 +61,17 @@
     var lastOrigin = null;
     function origin() { return lastOrigin; }
 
+    function regionHas(i, id) { let r = D.regions[i]; return !r || !r.ids.length || r.ids.indexOf(id) >= 0; }
+    /** Cobblemon's regional dexes: the National list, or a region's species in its own order. */
+    function useRegion(i) {
+        D.region = D.regions[i] ? i : 0;
+        let r = D.regions[D.region];
+        if (!r || !r.ids.length) D.rows = D.all;
+        else { let by = {}; D.all.forEach((x) => { by[x.id] = x; }); D.rows = r.ids.map((id) => by[id]).filter(Boolean); }
+        D.scroll = 0;
+        filter();
+    }
+    RMC.dexRegion = function (i) { useRegion(i); return D.regions[D.region] ? D.regions[D.region].id : "national"; };
     function filter() {
         let q = String(D.search || "").toLowerCase().trim();
         D.filtered = !q ? D.rows : D.rows.filter((r) => String(r.dex) === q || r.k > 0 && r.n.toLowerCase().indexOf(q) >= 0
@@ -100,7 +114,10 @@
         let seen = 0, caught = 0;
         D.rows.forEach((r) => { if (r.k > 0) seen++; if (r.k === 2) caught++; });
         ctx.image(T + "globe_icon.png", x0 + 26, y0 + 15, 7, 7, 0, 0, 14, 14, 14, 14);
-        ctx.textAt("National", x0 + 36, y0 + 15, 0.5, "#FFFFFF", 1, "left", true);
+        let rname = D.regions[D.region] ? D.regions[D.region].n : "National";
+        ctx.textAt(rname + (D.regions.length > 1 ? "  \u25B8" : ""), x0 + 36, y0 + 15, 0.5, "#FFFFFF", 1, "left", true);
+        // clicking the region name moves to the next regional dex (right-click / shift: back)
+        if (D.regions.length > 1) K.hit(x0 + 24, y0 + 13, 70, 11, () => { useRegion((D.region + 1) % D.regions.length); if (D.filtered.length) select(D.filtered[0], true); });
         ctx.image(T + "caught_seen_icon.png", x0 + 252, y0 + 15, 7, 7, 0, 0, 14, 14, 14, 28);
         ctx.textAt(String(seen), x0 + 262, y0 + 15, 0.5, "#FFFFFF", 1, "left", true);
         ctx.image(T + "caught_seen_icon.png", x0 + 290, y0 + 15, 7, 7, 0, 14, 14, 14, 14, 28);
@@ -183,9 +200,19 @@
         if (k === 2 && types.length) ctx.image(T + "platform_base_" + types[0] + ".png", px + 13, py + 66, 113, 27, 0, 0, 113, 27, 113, 30);
         ctx.image(T + "platform_shadow.png", px + 23.5, py + 76.5, 45, 10, 0, 0, 90, 20, 90, 20);
         if (d && d.model) {
+            let shiny = D.shiny && d.shinyModel, mdl = shiny ? d.shinyModel : d.model;
             ctx.clip(px + 1, py + 25, 137, 68);
-            K.model(ctx, "dxi" + r.id + (d.fm || ""), d.model, px + 70, py + 84, K.fitPx(d.model, 58), 200 + Math.sin(D.spin * Math.PI / 180) * 25);
+            K.model(ctx, "dxi" + r.id + (d.fm || "") + (shiny ? "s" : ""), mdl, px + 70, py + 84, K.fitPx(mdl, 58), 200 + Math.sin(D.spin * Math.PI / 180) * 25);
             ctx.unclip();
+            // Cobblemon's viewport buttons: the shiny look (once caught) and the cry
+            if (d.shinyModel) {
+                let hov = K.over(ctx.mouseX, ctx.mouseY, px + 3, py + 81, 10, 10);
+                ctx.image(T + "button_shiny.png", px + 3, py + 81, 10, 10, 0, D.shiny || hov ? 20 : 0, 20, 20, 20, 40);
+                K.hit(px + 3, py + 81, 10, 10, () => { D.shiny = !D.shiny; RPG.uiSound("ragnamon:item.pokedex.click_short", 0.6, 1); });
+            }
+            let shov = K.over(ctx.mouseX, ctx.mouseY, px + 125, py + 81, 11, 10);
+            ctx.image(T + "button_sound.png", px + 125, py + 81, 11, 10, shov ? 22 : 0, 0, 22, 20, 44, 20);
+            K.hit(px + 125, py + 81, 11, 10, () => RPG.uiSound("ragnamon:pokemon." + r.id + ".cry", 0.8, 1));
         } else ctx.image(T + "platform_unknown.png", px + 50.5, py + 33, 39, 45, 0, 0, 390, 444, 390, 444);
         // type bar
         ctx.image(T + (types.length > 1 ? "type_bar_double.png" : "type_bar.png"), px, py + 14, 139, 25, 0, 0, 139, 25, 139, 25);
@@ -269,6 +296,6 @@
         ctx.image(T + "select_arrow.png", ax - 2, y0 + 177, 6, 3, 0, 0, 12, 6, 12, 6);
     }
 
-    RMC.dexDebug = function () { return { rows: D.rows.length, filtered: D.filtered.length, sel: D.sel ? D.sel.id : null, info: !!D.info, tab: TABS[D.tab] }; };
+    RMC.dexDebug = function () { return { region: D.regions[D.region] ? D.regions[D.region].id : "national", rows: D.rows.length, filtered: D.filtered.length, sel: D.sel ? D.sel.id : null, info: !!D.info, tab: TABS[D.tab] }; };
     RMC.dexTab = function (i) { D.tab = i | 0; };
 })();
