@@ -25,13 +25,13 @@ RM.BALLS = (function () {
     B.ultra_ball = { mult: flat(2) };
     B.master_ball = { guaranteed: true };
     B.safari_ball = { mult: (c) => c.battle ? 1 : 1.5 };
-    B.fast_ball = { mult: (c) => RM.species(c.mon.sp).bs[5] >= 100 ? 4 : 1 };
+    B.fast_ball = { mult: (c) => RM.speciesOf(c.mon).bs[5] >= 100 ? 4 : 1 };
     B.level_ball = { mult: (c) => {
         let hi = Math.max.apply(null, playerLevels(c)), lv = c.mon.lv;
         return hi > lv * 4 ? 4 : hi > lv * 2 ? 3 : hi > lv ? 2 : 1;
     } };
     B.lure_ball = { mult: (c) => c.entity && c.entity.hasTag("rm_fished") ? 4 : 1 };
-    B.heavy_ball = { mult: (c) => { let w = RM.species(c.mon.sp).wt || 0; return w >= 3000 ? 4 : w >= 2000 ? 2.5 : w >= 1000 ? 1.5 : 1; } };
+    B.heavy_ball = { mult: (c) => { let w = RM.speciesOf(c.mon).wt || 0; return w >= 3000 ? 4 : w >= 2000 ? 2.5 : w >= 1000 ? 1.5 : 1; } };
     B.love_ball = { mult: (c) => {
         if (c.mon.g === "N") return 1;
         let opp = playerMons(c).filter((m) => m.g !== "N" && m.g !== c.mon.g);
@@ -45,7 +45,7 @@ RM.BALLS = (function () {
         return phase === 2 || phase === 6 ? 1.5 : phase === 1 || phase === 7 ? 2.5 : phase === 0 ? 4 : 1;
     } };
     B.sport_ball = { mult: flat(1.5) };
-    B.net_ball = { mult: (c) => RM.species(c.mon.sp).t.some((t) => t === "bug" || t === "water") ? 3 : 1 };
+    B.net_ball = { mult: (c) => RM.speciesOf(c.mon).t.some((t) => t === "bug" || t === "water") ? 3 : 1 };
     B.dive_ball = { mult: (c) => c.entity && c.entity.underWater ? 3.5 : 1 };
     B.nest_ball = { mult: (c) => c.mon.lv < 30 ? (41 - c.mon.lv) / 10 : 1 };
     B.repeat_ball = { mult: (c) => RM.store.owns(c.player, c.mon.sp) ? 3.5 : 1 };
@@ -60,7 +60,7 @@ RM.BALLS = (function () {
     B.quick_ball = { mult: (c) => c.battle && c.battle.turn <= 1 ? 5 : 1 };
     B.park_ball = { mult: (c) => { let e = c.entity || c.player; return RPG.world.biomeIs(e.dimension, Math.floor(e.x), Math.floor(e.y), Math.floor(e.z), "#ragnamon:is_temperate") ? 2.5 : 1; } };
     B.dream_ball = { mult: (c) => c.mon.st === "slp" ? 4 : 1 };
-    B.beast_ball = { mult: (c) => (RM.species(c.mon.sp).lab || []).indexOf("ultra_beast") >= 0 ? 5 : 0.1 };
+    B.beast_ball = { mult: (c) => (RM.speciesOf(c.mon).lab || []).indexOf("ultra_beast") >= 0 ? 5 : 0.1 };
     B.ancient_great_ball = { mult: flat(1.5) };
     B.ancient_ultra_ball = { mult: flat(2) };
     B.ancient_heavy_ball = { mult: flat(1), power: 0.75 };

@@ -149,6 +149,31 @@ RM.spawn = {};
         return list[list.length - 1];
     };
 
+    /**
+     * What could spawn where a player stands (Cobblemon's /checkspawn): the entries whose conditions hold at the
+     * player's feet, for that spot's position type, each with its chance of being picked. bucket narrows to one bucket.
+     */
+    SP.check = function (p, bucket) {
+        let dim = p.dimension, x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
+        let feet = RPG.world.getBlock(dim, x, y, z), below = RPG.world.getBlock(dim, x, y - 1, z);
+        let pos = isWater(feet) ? (isWater(RPG.world.getBlock(dim, x, y + 1, z)) ? "w" : "s") : isLava(below) ? "l" : "g";
+        let ctx = contextAt(dim, { x: x, y: y, z: z, base: pos === "s" || pos === "w" ? "minecraft:water" : below });
+        let black = RM.cfg("spawning.blacklist", []) || [];
+        let cands = (BY_POS[pos] || []).filter((e) => black.indexOf(e.s) < 0 && SP.fits(e, ctx));
+        let byB = {}, total = 0;
+        cands.forEach((e) => { (byB[e.b] = byB[e.b] || []).push(e); });
+        Object.keys(byB).forEach((b) => { total += bucketWeight(b); });
+        let out = [];
+        Object.keys(byB).forEach((b) => {
+            if (bucket && b !== bucket) return;
+            let wt = 0; byB[b].forEach((e) => { wt += e.w; });
+            let share = total > 0 ? bucketWeight(b) / total : 0, per = {};
+            byB[b].forEach((e) => { per[e.s] = (per[e.s] || 0) + (wt > 0 ? share * e.w / wt : 0); });
+            Object.keys(per).forEach((s) => out.push({ s: s, b: b, chance: per[s] }));
+        });
+        out.sort((a, b) => b.chance - a.chance);
+        return { position: pos, biome: ctx.biome, list: out };
+    };
     SP.trySpawn = function (p) {
         let dim = p.dimension;
         if ((RM.cfg("spawning.dimensions", []) || []).indexOf(dim) < 0) return null;
@@ -167,12 +192,13 @@ RM.spawn = {};
         return SP.spawnAt(dim, spot.x, spot.y, spot.z, e.s, lv, p, e);
     };
     SP.spawnAt = function (dim, x, y, z, sp, lv, nearPlayer, entry) {
-        let mon = RM.mon.create(sp, lv, {});
+        // a spawn entry may name a form (Cobblemon's "vulpix alolan")
+        let mon = RM.mon.create(sp, lv, entry && entry.f ? { form: entry.f } : {});
         if (!mon) return null;
         if (RM.fire("spawn", mon, dim, x, y, z, nearPlayer || null, entry || null) === false) return null;
         let e = RM.world.spawn(dim, x, y, z, mon, null);
         if (!e) return null;
-        let s = RM.species(sp);
+        let s = RM.speciesOf(mon);
         if (s.beh && s.beh.fly && entry && entry.p !== "g") e.setNoGravity(true);
         TRACK[e.uuid] = { owner: nearPlayer ? nearPlayer.uuid : null, dim: dim };
         return e;

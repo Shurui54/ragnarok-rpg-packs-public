@@ -22,7 +22,7 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
         full_restore: { heal: "full", cure: "all" }, revive: { revive: 0.5 }, max_revive: { revive: 1 },
         antidote: { cure: ["psn", "tox"] }, paralyze_heal: { cure: ["par"] }, burn_heal: { cure: ["brn"] }, ice_heal: { cure: ["frz"] },
         awakening: { cure: ["slp"] }, full_heal: { cure: "all" }, heal_powder: { cure: "all", fr: -5 },
-        energy_root: { heal: 120, fr: -10 }, revival_herb: { revive: 1, fr: -15 }, remedy: { heal: 20, fr: -5 },
+        energy_root: { heal: 80, fr: -10 }, revival_herb: { revive: 1, fr: -15 }, remedy: { heal: 20, fr: -5 },
         fine_remedy: { heal: 60, fr: -5 }, superb_remedy: { heal: 120, fr: -5 },
         ether: { pp: 10, one: true }, max_ether: { pp: "full", one: true }, elixir: { pp: 10 }, max_elixir: { pp: "full" },
         hp_up: { ev: 0 }, protein: { ev: 1 }, iron: { ev: 2 }, calcium: { ev: 3 }, zinc: { ev: 4 }, carbos: { ev: 5 },
@@ -77,8 +77,11 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
         } else {
             let fx = I.EFFECTS[id];
             let usable = !!fx || it.c === "evolution" || it.c === "held" || it.c === "berry";
-            define(id, { type: it.c === "held" ? "accessory" : "consumable", maxStack: it.c === "held" ? 1 : 64, consume: false,
-                onUse: usable ? (p) => { I.openPicker(p, id); return false; } : undefined });
+            let def = { type: it.c === "held" ? "accessory" : "consumable", maxStack: it.c === "held" ? 1 : 64, consume: false,
+                onUse: usable ? (p) => { I.openPicker(p, id); return false; } : undefined };
+            // berries plant on farmland (57_rm_berries.js); anywhere else they are used as usual
+            if (it.c === "berry") def.onUseOnBlock = (p, x, y, z, face) => (RM.berries && RM.berries.DATA[id] ? RM.berries.plant(p, id, x, y, z, face) : false);
+            define(id, def);
         }
     });
 
@@ -152,7 +155,7 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
         }
         if (fx.level && !bp) {
             if (mon.lv >= RM.cfg("maxPokemonLevel", 100)) return { ok: false };
-            let sp = RM.species(mon.sp);
+            let sp = RM.speciesOf(mon);
             let r = RM.mon.gainXp(mon, RM.expForLevel(sp.g, mon.lv + 1) - mon.xp, p);
             did = true; msgs.push(name + " grew to level " + mon.lv + "!");
             RM.evo && RM.evo.afterLevel(p, mon, r);
@@ -165,7 +168,7 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
         }
         if (fx.mint && !bp) { if (mon.mint === fx.mint || !mon.mint && mon.nat === fx.mint) return { ok: false }; mon.mint = fx.mint; did = true; msgs.push(name + "'s stats changed like a " + fx.mint.charAt(0).toUpperCase() + fx.mint.slice(1) + " nature."); }
         if (fx.ability && !bp) {
-            let sp = RM.species(mon.sp), normal = sp.ab.filter((a) => a.indexOf(":") < 0), hid = sp.ab.filter((a) => a.indexOf("h:") === 0).map((a) => a.slice(2));
+            let sp = RM.speciesOf(mon), normal = sp.ab.filter((a) => a.indexOf(":") < 0), hid = sp.ab.filter((a) => a.indexOf("h:") === 0).map((a) => a.slice(2));
             let next = fx.ability === "hidden" ? hid[0] : normal.filter((a) => a !== mon.ab)[0];
             if (!next || next === mon.ab || fx.ability === "normal" && normal.indexOf(mon.ab) < 0) return { ok: false };
             mon.ab = next; did = true; msgs.push(name + "'s ability became " + RM.abilityName(next) + ".");
@@ -259,11 +262,13 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
     };
 })();
 
-// Apricorn trees and berry plants are not ported yet: until they are, apricorns fall from leaves and berries and
-// medicinal leeks from grass now and then, so Poke Balls and medicine can be crafted with Cobblemon's recipes.
+// Berries grow on berry plants (57_rm_berries.js) and apricorns on apricorn trees (58_rm_apricorns.js). The old
+// stand-ins from before them (berries from grass, apricorns from any leaves) stay as options, off by default.
+// Medicinal leek plants are not ported, so leeks still fall from grass now and then.
 RM.CFG_ITEMS = RPG.config.define("ragnamon_items", {
-    apricornFromLeavesChance: { default: 0.04, min: 0, max: 1, comment: "Chance breaking leaves drops an apricorn (stand-in for apricorn trees)" },
-    berryFromGrassChance: { default: 0.02, min: 0, max: 1, comment: "Chance breaking grass or ferns drops a berry or a medicinal leek (stand-in for berry plants)" }
+    apricornFromLeavesChance: { default: 0, min: 0, max: 1, comment: "Chance breaking any leaves drops an apricorn (the stand-in from before apricorn trees; 0 = off)" },
+    berryFromGrassChance: { default: 0, min: 0, max: 1, comment: "Chance breaking grass or ferns drops a berry or a medicinal leek (the stand-in from before berry plants; 0 = off)" },
+    leekFromGrassChance: { default: 0.01, min: 0, max: 1, comment: "Chance breaking grass or ferns drops a medicinal leek (stand-in for Cobblemon's medicinal leek plants, not ported)" }
 });
 RPG.on("blockBreak", (p, block, x, y, z, dim) => {
     if (!p || p.getGameMode() === "creative") return;
@@ -273,5 +278,7 @@ RPG.on("blockBreak", (p, block, x, y, z, dim) => {
     } else if (/(^minecraft:(short_)?grass$|^minecraft:tall_grass$|fern$)/.test(block) && Math.random() < RM.CFG_ITEMS.get("berryFromGrassChance")) {
         let pool = ["oran_berry", "oran_berry", "pecha_berry", "cheri_berry", "chesto_berry", "rawst_berry", "aspear_berry", "sitrus_berry", "lum_berry", "leppa_berry", "persim_berry", "medicinal_leek"].filter((k) => RM.ITEMS[k]);
         RPG.schedule(1, () => RPG.world.dropItem(dim, x + 0.5, y + 0.5, z + 0.5, "rm_" + RM.pick(pool), 1));
+    } else if (/(^minecraft:(short_)?grass$|^minecraft:tall_grass$|fern$)/.test(block) && RM.ITEMS.medicinal_leek && Math.random() < RM.CFG_ITEMS.get("leekFromGrassChance")) {
+        RPG.schedule(1, () => RPG.world.dropItem(dim, x + 0.5, y + 0.5, z + 0.5, "rm_medicinal_leek", 1));
     }
 });

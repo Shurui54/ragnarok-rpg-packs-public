@@ -23,10 +23,18 @@ time a world with RagnaMon starts.
   Evolve button. Stones evolve on use; trade evolutions happen when traded (`/poketrade`).
 - **Healing Machine and PC**: crafted with Cobblemon's recipes. Right-click the Healing Machine to heal your
   party and the PC to open your 40 boxes. Party Pokemon also recover slowly out of battle.
-- **Crafting**: Poke Balls need apricorns and medicine needs berries, as in Cobblemon. Until apricorn trees and
-  berry plants are ported, apricorns drop from leaves and berries from grass now and then (`ragnamon_items` config).
+- **Crafting**: Poke Balls need apricorns and medicine needs berries, as in Cobblemon: pick apricorns from apricorn
+  trees and grow berries on farmland (use a berry on the top of farmland to plant it; mulch and bone meal help).
+- **Pasture and eggs**: right-click a Pasture block to open your PC with the pasture panel, hold a boxed Pokemon
+  and press Pasture to let it roam. Two compatible Pokemon lay eggs now and then; collect them from the panel and
+  walk to hatch them.
+- **Riding**: right-click your own rideable Pokemon (Charizard, Lapras, Rapidash...) to get on; double tap jump to
+  fly with a flier. Sneak-right-click opens its summary instead.
+- **Fossils**: a Monitor on a Fossil Analyzer with a Restoration Tank beside it revives fossils (found by brushing
+  suspicious sand and gravel): put the fossil in, fill the tank with food or plants, wait 12 minutes and use a
+  Poke Ball on the machine.
 
-Commands: `/pokestarter`, `/pokebattle <player> | accept | deny`, `/poketrade <player> <slot>`, `/pokedex`,
+Commands: `/pokestarter`, `/pokebattle <player> [singles|doubles|triples] | accept | deny`, `/poketrade <player> <slot>`, `/pokedex`,
 `/ragnamon`. Admins: `/pokegive [player] <species> [level] [shiny]`, `/pokespawn <species> [level] [shiny]`,
 `/pokeheal [player]`, `/pc`.
 
@@ -34,7 +42,7 @@ Commands: `/pokestarter`, `/pokebattle <player> | accept | deny`, `/poketrade <p
 
 `ragnarok_rpg/config/ragnamon.json` (or `/rpg config ragnamon ...`): shiny rate, experience multipliers, max
 level, box count, spawning (distances, attempts, per-chunk cap, bucket weights, blacklist, dimensions,
-despawner), battle distances and turn timer, healing, starters. Defaults are Cobblemon's.
+despawner), battle distances, turn timer, key items and experience on a loss, healing, starters. Defaults are Cobblemon's.
 
 ## For server addons
 
@@ -51,21 +59,26 @@ RAGNAMON.battleNpc(player, { npc: entity, name: "Gym Leader", team: [RAGNAMON.cr
 RAGNAMON.starters([{ name: "Ragnarok", species: ["charmander", "riolu", "gible"] }]);
 ```
 
-## What's in this version (0.1.0)
+## What's in this version (0.3.0)
 
 Ported: 905 species (every one Cobblemon has implemented) with models, shiny looks and cries; natures, IVs, EVs,
 experience groups, friendship; Cobblemon's world spawn pool with its biome tags, buckets, light, sky, time, weather,
 moon and block conditions, fishing and the despawner; every Poke Ball and Cobblemon's capture calculator
-(critical captures included); party, 40-box PC, Pokedex seen and caught; singles battles against wild Pokemon,
-players and NPC trainers with Showdown's move data, the Gen 9 damage formula, statuses, stat stages, weather,
-screens, two-turn and recharge moves, about 120 abilities and 80 held items and berries; Cobblemon's experience calculator;
-level, item, friendship, time, held-item and trade evolutions; medicine, candies, vitamins, PP items, mints,
-ability capsules and patches, berries; Healing Machine and PC; Cobblemon's crafting and brewing recipes.
+(critical captures included); party, 40-box PC, Pokedex seen and caught; battles on the toolkit's Showdown battle
+engine with Cobblemon's battle data: singles, doubles and triples against wild Pokemon (singles), players and NPC
+trainers, every move, ability and held item Showdown has, switching, fleeing, catching and bag items with
+Cobblemon's rules, Mega Evolution and Terastallization with the key item; Cobblemon's experience and EV rules after
+battle; battle move visuals for every move, with status, stat, weather and terrain effects; spectating battles;
+regional and cosmetic forms (307, 196 with their own model) that spawn, evolve and battle as their form; level,
+item, friendship, time, held-item and trade evolutions; medicine, candies, vitamins, PP items, mints, ability
+capsules and patches, berries; apricorn trees (they grow from saplings and in apricorn biomes); berry plants with
+mutations, mulch and wild groves; the pasture, breeding and eggs; riding (land, air and water) for Cobblemon's
+rideable species; fossils and the fossil machine; the Pokedex screen; Healing Machine and PC; Cobblemon's crafting
+and brewing recipes; Cobblemon's admin commands with its property strings (`/pokegive pikachu level=25 shiny`).
 
-Not ported yet: regional and other alternate forms, the rest of the abilities and held items and some unusual
-moves (they run as plain damage or status moves), double battles, Tera, Mega and Z-moves, apricorn trees and berry
-plants, riding, pasture, breeding, fossils, the Pokedex screen, Cobblemon's NPCs and dialogue, flying and
-swimming movement AI.
+Not ported yet: changing form outside battle, multi battles, Z-moves and Dynamax, Cobblemon's key items,
+Cobblemon's NPCs and dialogue, flying and swimming movement for wild Pokemon, battle music. `PARITY.md` has the
+full list.
 
 ## Licences
 

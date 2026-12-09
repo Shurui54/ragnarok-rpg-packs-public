@@ -15,7 +15,7 @@
 // =====================================================================================
 
 var RM = typeof RM !== "undefined" && RM ? RM : {};
-RM.VERSION = "0.1.0";
+RM.VERSION = "0.3.0";
 
 RM.CFG = RPG.config.define("ragnamon", {
     prefix: { default: "&b[&fRagnaMon&b] &r", comment: "Put before this addon's chat messages" },
@@ -26,8 +26,13 @@ RM.CFG = RPG.config.define("ragnamon", {
     experienceShareMultiplier: { default: 0.5, min: 0, max: 10, comment: "Share of experience party members that didn't battle get while one holds an Exp. Share" },
     awardExperienceToFaintedPokemon: { default: false, comment: "Fainted participants still get experience" },
     allowExperienceFromPvP: { default: true, comment: "Player battles give experience" },
+    awardExperienceOnBattleLoss: { default: false, comment: "Experience is given even when the other side wasn't fully knocked out (Cobblemon's default: false)" },
+    defaultKeyItems: { default: [], comment: "Key items every player has, e.g. [\"tera_orb\", \"key_stone\"] (tera_orb allows Terastallization, key_stone Mega Evolution)" },
     luckyEggMultiplier: { default: 1.5, min: 0, max: 100, comment: "Experience multiplier for a Pokemon holding a Lucky Egg" },
     defaultBoxCount: { default: 40, min: 1, max: 100, integer: true, comment: "PC boxes every player has (30 Pokemon each)" },
+    riding: {
+        enabled: { default: true, comment: "Players can ride their sent-out Pokemon whose species Cobblemon makes rideable" }
+    },
     starters: {
         enabled: { default: true, comment: "Offer a starter Pokemon the first time a player joins" },
         level: { default: 5, min: 1, max: 100, integer: true, comment: "Starter level" }
@@ -60,9 +65,11 @@ RM.CFG = RPG.config.define("ragnamon", {
         wildMaxDistance: { default: 12, min: 2, max: 64, comment: "Furthest you can start a battle with a wild Pokemon" },
         pvpMaxDistance: { default: 32, min: 2, max: 256, comment: "Furthest two players can be to battle" },
         fleeDistance: { default: 32, min: 4, max: 256, comment: "Walking this far from a battle ends it" },
-        turnSeconds: { default: 0, min: 0, max: 600, integer: true, comment: "Seconds to choose in player battles before a random move is picked (0: no limit)" },
+        turnSeconds: { default: 0, min: 0, max: 600, integer: true, comment: "Seconds to choose in player battles before the simulator's default move is picked (0: no limit)" },
         sendOutAfterBattle: { default: true, comment: "Your lead walks out with you again after a battle" },
-        playerDamagePokemon: { default: true, comment: "Players can hurt wild Pokemon by hitting them (outside battles)" }
+        playerDamagePokemon: { default: true, comment: "Players can hurt wild Pokemon by hitting them (outside battles)" },
+        maxSpectateDistance: { default: 64, min: 4, max: 512, comment: "Furthest a player can be from a battle to watch it (/spectatebattle)" },
+        moveEffects: { default: true, comment: "Move visuals in battles (projectiles, beams, impacts, weather and terrain); players can also turn them down on their own computer" }
     },
     healing: {
         healPercent: { default: 0.05, min: 0, max: 1, comment: "Share of max HP party Pokemon recover every healTimer seconds while out of battle (0: off)" },
@@ -95,7 +102,7 @@ RM.uid = function () { return (Date.now().toString(36) + Math.floor(Math.random(
 // Hooks other addons use (a server's own RagnaMon tweaks): RM.hooks.<name>.push(fn). See scripts/90_rm_api.js.
 RM.hooks = RM.hooks || {};
 ["spawn", "capture", "captureAttempt", "battleStart", "battleEnd", "faint", "evolve", "levelUp", "learnMove", "starter",
- "experience", "release", "heal", "sendOut", "recall", "create", "moveUsed", "turnEnd"].forEach((k) => { RM.hooks[k] = RM.hooks[k] || []; });
+ "experience", "release", "heal", "sendOut", "recall", "create", "moveUsed", "turnEnd", "ride", "eggCollect", "hatch", "berryHarvest", "berryMutation", "fossilRevived"].forEach((k) => { RM.hooks[k] = RM.hooks[k] || []; });
 /** Runs every hook of a kind; returns false when any hook returned false (vetoed), else the last non-undefined value. */
 RM.fire = function (kind) {
     let args = Array.prototype.slice.call(arguments, 1), out, veto = false;

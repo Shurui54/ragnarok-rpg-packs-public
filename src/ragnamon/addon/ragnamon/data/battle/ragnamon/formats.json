@@ -1,0 +1,38 @@
+[
+ {
+  "name": "RagnaMon Singles",
+  "mod": "cobblemon",
+  "ruleset": []
+ },
+ {
+  "name": "RagnaMon Doubles",
+  "mod": "cobblemon",
+  "gameType": "doubles",
+  "ruleset": []
+ },
+ {
+  "name": "RagnaMon Triples",
+  "mod": "cobblemon",
+  "gameType": "triples",
+  "ruleset": []
+ },
+ {
+  "name": "RagnaMon Multi",
+  "mod": "cobblemon",
+  "gameType": "multi",
+  "ruleset": []
+ },
+ {
+  "name": "RagnaMon Royal",
+  "mod": "cobblemon",
+  "gameType": "freeforall",
+  "ruleset": []
+ },
+ {
+  "name": "RagnaMon Wild Alpha",
+  "mod": "cobblemon",
+  "ruleset": [
+   "Wild Alpha"
+  ]
+ }
+]

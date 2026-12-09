@@ -45,15 +45,25 @@ var RMC = typeof RMC !== "undefined" && RMC ? RMC : {};
         if (!st) return;
         ctx.image(K.TEX + "battle/battle_status_" + st + ".png", x, y, 37, 3.5, 0, 0, 74, 7, 74, 7);
     };
-    /** A Pokemon's model (Cobblemon's GeckoLib model) with its feet at (x, y). */
+    /** A Pokemon's model (Cobblemon's GeckoLib model) with its feet at (x, y), turned to rot degrees: 180 faces the
+     *  viewer (like the screen entity element; 200 is a little to the side). The canvas's own angle has 0 facing the
+     *  viewer, so every screen, HUD and battle portrait goes through this one conversion. */
     K.model = function (ctx, key, model, x, y, px, rot) {
         if (!model || !model.geo) return;
-        try { ctx.npc("rm_" + key, { model: "geo", geo: model.geo, scale: 1 }, x, y, px, rot === undefined ? 200 : rot); } catch (e) {}
+        try { ctx.npc("rm_" + key, { model: "geo", geo: model.geo, scale: 1 }, x, y, px, (rot === undefined ? 200 : rot) - 180); } catch (e) {}
     };
-    /** Pixels per block so a Pokemon of this hitbox fits a box of size px. */
+    /**
+     * Pixels per block so a Pokemon fits a box of size px. Screens draw the model at its own size (no base scale), so
+     * this goes by the model's bind-pose bounds (bb: [half width, top, bottom] in blocks, from the data generator) and
+     * the unscaled hitbox: the height, and the width capped (long bodies like Onix's lie flat in the bind pose and curl
+     * up when animated), so wings and big bodies stay inside the tile.
+     */
     K.fitPx = function (model, px) {
-        let h = model && model.hb ? model.hb[1] * (model.scale || 1) : 1, w = model && model.hb ? model.hb[0] * (model.scale || 1) : 1;
-        return px / Math.max(0.5, h, w * 0.9);
+        if (!model) return px;
+        let hb = model.hb || [1, 1], bb = model.bb;
+        let h = Math.max(hb[1], bb ? bb[1] - Math.min(0, bb[2]) : 0);
+        let hw = Math.min(bb ? bb[0] : hb[0] / 2, h * 1.1);
+        return px / Math.max(0.5, h * 1.08, hw * 1.7);
     };
     /** A portrait: the model fitted into a box, clipped. */
     K.portrait = function (ctx, key, model, x, y, w, h, rot) {

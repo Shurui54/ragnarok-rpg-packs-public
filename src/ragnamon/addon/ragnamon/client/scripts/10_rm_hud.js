@@ -8,15 +8,17 @@
 (function () {
     const K = RMC;
     const SLOT_W = 62, SLOT_H = 30, SPACING = 4, PORTRAIT = 21;
-    var P = { party: [], sel: 0, out: null, battle: false };
+    var P = { party: [], sel: 0, out: null, battle: false, hidden: false };
     K.party = P;
 
     RPG.net.on("rm_party", (d) => { P.party = d.party || []; P.sel = d.sel || 0; P.out = d.out; P.battle = !!d.battle; });
+    RPG.net.on("rm_hud", (d) => { if (d.toggle) P.hidden = !P.hidden; });
 
     RPG.hud.onRender((ctx) => {
-        if (!P.party.length) return;
+        if (!P.party.length || P.hidden) return;
         let open = RPG.screen.getOpen();
-        if (open && open.indexOf("rm_") === 0 && open !== "rm_battle") return;
+        // like Cobblemon, the party overlay stays hidden while a battle (or another RagnaMon screen) is open
+        if (open && open.indexOf("rm_") === 0) return;
         if (!ctx.group("rm_party", "Pokemon party", 0, Math.floor(ctx.height / 2 - (6 * SLOT_H) / 2 - SPACING * 5 / 2), SLOT_W + 8, 6 * (SLOT_H + SPACING))) return;
         let startY = Math.floor(ctx.height / 2 - (6 * SLOT_H) / 2 - (SPACING * 5) / 2);
         P.party.forEach((m, i) => {

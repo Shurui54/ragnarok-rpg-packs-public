@@ -9,6 +9,8 @@ Everything is Cobblemon's art (CC BY-NC 3.0, see LICENSE and CREDITS.md in the p
   - for species whose base look has overlay layers (flames, glowing parts), the layers' first frame is drawn over the
     texture into <texture>_rm.png;
   - item model JSON files written for the item textures (models/rpg/item/...);
+  - Poke Ball animations and variant files kept out of geo/ (animations/poke_balls, variations/poke_balls);
+  - animation keys GeckoLib can't read as a time (a stray "animation_length" in sound_effects) removed, and effect frames given as a list cut to their first effect;
   - sounds.json reduced to cries, Poke Ball and battle sounds, renamed into the ragnamon namespace.
 """
 import json, os, shutil, sys
@@ -38,7 +40,54 @@ species = json.load(open(species_path))
 counts = {}
 counts["geo"] = copytree(os.path.join(RES, "bedrock/pokemon/models"), os.path.join(A, "geo/pokemon"), ".geo.json")
 counts["animations"] = copytree(os.path.join(RES, "bedrock/pokemon/animations"), os.path.join(A, "animations/pokemon"), ".json")
-counts["poke ball geo"] = copytree(os.path.join(RES, "bedrock/poke_balls"), os.path.join(A, "geo/poke_balls"), ".json")
+
+def fix_animation(path):
+    """GeckoLib reads every key of sound_effects, particle_effects and timeline as a time, and a stray key (some
+    Cobblemon files put "animation_length" inside sound_effects) throws while resources load, crashing the client."""
+    with open(path) as f:
+        doc = json.load(f)
+    changed = False
+    for anim in (doc.get("animations") or {}).values():
+        for sec in ("sound_effects", "particle_effects", "timeline"):
+            frames = anim.get(sec)
+            if not isinstance(frames, dict):
+                continue
+            for k in list(frames):
+                v = frames[k]
+                try:
+                    float(k)
+                except ValueError:
+                    del frames[k]
+                    changed = True
+                    continue
+                # GeckoLib wants one object per effect frame (Bedrock also allows a list); a timeline frame may be a list
+                if sec == "timeline":
+                    if not isinstance(v, (str, list)):
+                        del frames[k]
+                        changed = True
+                elif isinstance(v, list):
+                    objs = [x for x in v if isinstance(x, dict)]
+                    if objs:
+                        frames[k] = objs[0]
+                    else:
+                        del frames[k]
+                    changed = True
+                elif not isinstance(v, dict):
+                    del frames[k]
+                    changed = True
+                if sec == "sound_effects" and k in frames and not isinstance(frames[k].get("effect"), str):
+                    del frames[k]
+                    changed = True
+    if changed:
+        with open(path, "w") as f:
+            json.dump(doc, f, indent=2)
+    return changed
+
+# GeckoLib reads every JSON under geo/ as a model, so only the models go there
+counts["poke ball geo"] = copytree(os.path.join(RES, "bedrock/poke_balls/models"), os.path.join(A, "geo/poke_balls/models"), ".json")
+counts["poke ball animations"] = copytree(os.path.join(RES, "bedrock/poke_balls/animations"), os.path.join(A, "animations/poke_balls"), ".json")
+counts["poke ball variations"] = copytree(os.path.join(RES, "bedrock/poke_balls/variations"), os.path.join(A, "variations/poke_balls"), ".json")
+counts["animations fixed"] = sum(fix_animation(os.path.join(d, f)) for d, _, fs in os.walk(os.path.join(A, "animations")) for f in fs)
 counts["pokemon textures"] = copytree(os.path.join(RES, "textures/pokemon"), os.path.join(A, "textures/pokemon"), ".png")
 counts["item textures"] = copytree(os.path.join(RES, "textures/item"), os.path.join(A, "textures/item"), ".png")
 counts["gui textures"] = copytree(os.path.join(RES, "textures/gui"), os.path.join(A, "textures/gui"), ".png")
@@ -166,6 +215,16 @@ for name in files:
 json.dump(sounds, open(os.path.join(A, "sounds.json"), "w"), indent=1)
 counts["sound events"] = len(sounds)
 counts["sound files"] = copied
+
+# ---- RagnaMon's own art (asset-packs-src/ragnamonpack, drawn by ragnamon_art.py) over the top, and the pack's metadata ----
+OWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "asset-packs-src", "ragnamonpack")
+counts["own art"] = copytree(os.path.join(OWN, "assets"), os.path.join(out, "assets")) if os.path.isdir(os.path.join(OWN, "assets")) else 0
+if os.path.isfile(os.path.join(OWN, "pack.json")):
+    meta = json.load(open(os.path.join(OWN, "pack.json")))
+    meta.pop("buildFrom", None)
+    json.dump(meta, open(os.path.join(out, "pack.json"), "w"), indent=2)
+if os.path.isfile(os.path.join(OWN, "CREDITS.md")):
+    shutil.copyfile(os.path.join(OWN, "CREDITS.md"), os.path.join(out, "CREDITS.md"))
 
 # ---- licence and credits travel with the pack ----
 shutil.copyfile(os.path.join(RES, "bedrock/pokemon/models/license"), os.path.join(out, "LICENSE"))

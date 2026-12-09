@@ -70,6 +70,51 @@ RM.expForLevel = function (group, n) {
 };
 
 RM.species = function (id) { return RM.SPECIES[String(id || "").toLowerCase()] || null; };
+/**
+ * A Pokemon's species as its form makes it (Cobblemon's FormData): the species entry with the form's fields laid over
+ * it (types, stats, abilities, moves, evolutions, model, size...). p: a Pokemon ({sp, fm}) or a species id (and form).
+ * Unknown forms give the base species. Cached; treat the result as read-only.
+ */
+RM.speciesOf = function (p, fm) {
+    let id = typeof p === "string" ? p : p && p.sp;
+    let base = RM.species(id);
+    if (typeof p === "object" && p) fm = p.fm;
+    if (!base || !fm || !base.fo || !base.fo[fm]) return base;
+    RM._formCache = RM._formCache || {};
+    let key = id + "|" + fm, c = RM._formCache[key];
+    if (c && c.__base === base) return c;
+    let f = base.fo[fm];
+    c = {};
+    Object.keys(base).forEach((k) => { c[k] = base[k]; });
+    Object.keys(f).forEach((k) => { if (k !== "n" && k !== "asp" && k !== "m") c[k] = f[k]; });
+    if (f.m) c.m = f.m;
+    c.fn = f.n; c.fid = fm; c.asp = f.asp || [];
+    Object.defineProperty(c, "__base", { value: base, enumerable: false });
+    RM._formCache[key] = c;
+    return c;
+};
+/** The forms of a species a Pokemon can have outside battle: [{id, n, asp}] (battle-only ones, like Mega, are left out). */
+RM.formsOf = function (id) {
+    let sp = RM.species(id);
+    if (!sp || !sp.fo) return [];
+    return Object.keys(sp.fo).filter((k) => !sp.fo[k].bo).map((k) => ({ id: k, n: sp.fo[k].n, asp: sp.fo[k].asp || [] }));
+};
+/** A form of a species by id, name or aspect ("alola", "Alola", "alolan"), or null. */
+RM.findForm = function (id, text) {
+    let sp = RM.species(id), t = String(text || "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+    if (!sp || !sp.fo || !t) return null;
+    let keys = Object.keys(sp.fo);
+    for (let i = 0; i < keys.length; i++) {
+        let f = sp.fo[keys[i]];
+        if (keys[i] === t || String(f.n).toLowerCase().replace(/[^a-z0-9_]/g, "") === t || (f.asp || []).indexOf(t) >= 0) return keys[i];
+    }
+    return null;
+};
+/** The species a species evolves from, or null (worked out once from every evolution list). */
+RM.preOf = function (id) {
+    if (!RM._pre) { let pre = {}; Object.keys(RM.SPECIES).forEach((s) => (RM.SPECIES[s].evo || []).forEach((e) => { if (!pre[e.to] && e.to !== s) pre[e.to] = s; })); RM._pre = pre; }
+    return RM._pre[id] || null;
+};
 RM.move = function (id) { return RM.MOVES[String(id || "").toLowerCase()] || null; };
 RM.speciesIds = function () { return Object.keys(RM.SPECIES); };
 RM.typeName = function (t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ""; };

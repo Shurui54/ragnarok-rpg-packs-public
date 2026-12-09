@@ -20,7 +20,7 @@
     let pc = RPG.blocks.define("rm_pc", {
         name: (RM.ITEMS.pc || {}).n || "PC", model: "ragnamon:rpg/block/rm_pc", hardness: 2,
         shape: [1, 0, 1, 15, 32, 14], rotation: "horizontal", sound: "metal", light: 3,
-        onUse: (p) => { p.playSound("ragnamon:pc.on", 0.6, 1); RM.ui.openPc(p, 0); }
+        onUse: (p) => { p.playSound("ragnamon:pc.on", 0.6, 1); p.setVar("rm.pcpasture", null); RM.ui.openPc(p, 0); }
     });
     RM.ITEM_IDS.pc = RPG.blocks.id("rm_pc") || (String(pc).indexOf(":") >= 0 ? pc : "ragnarok_rpg:" + pc);
     RM.addRecipes();

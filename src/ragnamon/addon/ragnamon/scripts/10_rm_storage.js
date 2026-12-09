@@ -80,8 +80,8 @@ RM.store = {};
         let d = T.dex(p);
         if (d[sp] !== 2) { d[sp] = 2; p.setVar("rm.dex", d); }
         // every pre-evolution counts as seen
-        let pre = (RM.species(sp) || {}).pre;
-        while (pre) { if (!d[pre]) { d[pre] = 1; p.setVar("rm.dex", d); } pre = (RM.species(pre) || {}).pre; }
+        let pre = RM.preOf(sp), guard = 0;
+        while (pre && guard++ < 8) { if (!d[pre]) { d[pre] = 1; p.setVar("rm.dex", d); } pre = RM.preOf(pre); }
     };
     T.caughtCount = function (p) { let d = T.dex(p), n = 0; Object.keys(d).forEach((k) => { if (d[k] === 2) n++; }); return n; };
     T.owns = function (p, sp) { return T.dex(p)[sp] === 2; };

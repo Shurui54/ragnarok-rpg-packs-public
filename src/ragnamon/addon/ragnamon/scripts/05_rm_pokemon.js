@@ -14,6 +14,7 @@
 //    ot/otn original trainer uuid / name               nick nickname       held  held item id
 //    met   {lv, dim, t}         ft   when it fainted (ms) pevo  evolution waiting for the owner
 //    plearn moves waiting to be learnt (the owner picks which to forget)  scale  size (0.95-1.05)
+//    fm    form id (Showdown's: "alola", "galar"...), left out for the base form
 // =====================================================================================
 
 RM.mon = {};
@@ -21,7 +22,7 @@ RM.mon = {};
     const S = RM.mon;
 
     S.calcStats = function (p) {
-        let sp = RM.species(p.sp);
+        let sp = RM.speciesOf(p);
         if (!sp) return [1, 1, 1, 1, 1, 1];
         let nat = RM.NATURES[p.mint || p.nat] || [1, 1], out = [];
         for (let i = 0; i < 6; i++) {
@@ -36,12 +37,14 @@ RM.mon = {};
     };
     S.maxHp = function (p) { return S.calcStats(p)[0]; };
     S.name = function (p) { return p.nick || ((RM.species(p.sp) || {}).n) || p.sp; };
-    S.types = function (p) { return ((RM.species(p.sp) || {}).t) || ["normal"]; };
+    S.types = function (p) { return ((RM.speciesOf(p) || {}).t) || ["normal"]; };
+    /** The form's display name ("Alola"), or "" for the base form. */
+    S.formName = function (p) { let sp = RM.speciesOf(p); return (sp && sp.fn) || ""; };
     S.fainted = function (p) { return !p || p.hp <= 0; };
 
     /** The last four level-up moves at or below the level (the main series' wild moveset). */
-    S.levelMoves = function (spId, lv) {
-        let sp = RM.species(spId), out = [];
+    S.levelMoves = function (spId, lv, fm) {
+        let sp = RM.speciesOf(spId, fm), out = [];
         if (!sp) return [{ id: "tackle", pp: 35, ups: 0 }];
         sp.lv.forEach((e) => { if (e[0] <= lv && out.indexOf(e[1]) < 0) out.push(e[1]); });
         out = out.slice(-4);
@@ -50,28 +53,31 @@ RM.mon = {};
     };
     S.maxPp = function (m) { let mv = RM.move(m.id); let base = mv ? mv.pp : 10; return base + Math.floor(base * (m.ups || 0) / 5); };
 
-    S.pickAbility = function (spId, hidden) {
-        let sp = RM.species(spId);
+    S.pickAbility = function (spId, hidden, fm) {
+        let sp = RM.speciesOf(spId, fm);
         if (!sp || !sp.ab.length) return "";
         let normal = sp.ab.filter((a) => a.indexOf("h:") !== 0 && a.indexOf(":") < 0);
         let hid = sp.ab.filter((a) => a.indexOf("h:") === 0).map((a) => a.substring(2));
         if (hidden && hid.length) return RM.pick(hid);
         return normal.length ? RM.pick(normal) : hid.length ? hid[0] : "";
     };
-    S.pickGender = function (spId) {
-        let sp = RM.species(spId);
+    S.pickGender = function (spId, fm) {
+        let sp = RM.speciesOf(spId, fm);
         if (!sp || sp.mr < 0) return "N";
         return Math.random() < sp.mr ? "M" : "F";
     };
 
     /**
      * A new Pokemon. opts: shiny (true/false or left out to roll the shiny rate), nature, gender, ivs (array),
-     * perfectIvs (count of 31s, like legendaries' 3), hidden (hidden ability), ball, moves (ids).
+     * perfectIvs (count of 31s, like legendaries' 3), hidden (hidden ability), ball, moves (ids), form (a form id, name
+     * or aspect: "alola", "alolan"; battle-only forms are refused).
      */
     S.create = function (spId, lv, opts) {
         opts = opts || {};
-        let sp = RM.species(spId);
-        if (!sp) return null;
+        if (!RM.species(spId)) return null;
+        let fm = opts.form ? RM.findForm(spId, opts.form) : null;
+        if (fm && RM.species(spId).fo[fm].bo) fm = null;
+        let sp = RM.speciesOf(spId, fm);
         lv = RM.clamp(Math.floor(lv || 1), 1, RM.cfg("maxPokemonLevel", 100));
         let iv = opts.ivs ? opts.ivs.slice(0, 6) : [0, 0, 0, 0, 0, 0].map(() => RM.randInt(0, 31));
         if (opts.perfectIvs) {
@@ -81,13 +87,14 @@ RM.mon = {};
         let p = {
             u: RM.uid(), sp: spId, lv: lv, xp: RM.expForLevel(sp.g, lv),
             nat: opts.nature && RM.NATURES[opts.nature] ? opts.nature : RM.pick(RM.NATURE_LIST),
-            g: opts.gender || S.pickGender(spId),
+            g: opts.gender || S.pickGender(spId, fm),
             sh: opts.shiny === undefined || opts.shiny === null ? Math.random() * RM.cfg("shinyRate", 8192) < 1 : !!opts.shiny,
             iv: iv, ev: [0, 0, 0, 0, 0, 0], hp: 1, st: null,
-            mv: opts.moves ? opts.moves.filter((m) => RM.move(m)).slice(0, 4).map((id) => ({ id: id, pp: RM.move(id).pp, ups: 0 })) : S.levelMoves(spId, lv),
-            ab: opts.ability || S.pickAbility(spId, opts.hidden), fr: sp.fr, ball: opts.ball || "poke_ball",
+            mv: opts.moves ? opts.moves.filter((m) => RM.move(m)).slice(0, 4).map((id) => ({ id: id, pp: RM.move(id).pp, ups: 0 })) : S.levelMoves(spId, lv, fm),
+            ab: opts.ability || S.pickAbility(spId, opts.hidden, fm), fr: sp.fr, ball: opts.ball || "poke_ball",
             scale: Math.round((0.95 + Math.random() * 0.1) * 1000) / 1000
         };
+        if (fm) p.fm = fm;
         p.hp = S.maxHp(p);
         RM.fire("create", p, opts);
         return p;
@@ -144,7 +151,7 @@ RM.mon = {};
     };
     S.knows = function (p, id) { return p.mv.some((m) => m.id === id); };
     S.learnLevelMoves = function (p, lv, res) {
-        let sp = RM.species(p.sp);
+        let sp = RM.speciesOf(p);
         sp.lv.forEach((e) => {
             if (e[0] !== lv || S.knows(p, e[1])) return;
             S.offerMove(p, e[1], res);
@@ -171,10 +178,10 @@ RM.mon = {};
 
     /** Everything the client screens show about a Pokemon. */
     S.view = function (p, full) {
-        let sp = RM.species(p.sp) || { n: p.sp, t: ["normal"], m: {}, dex: 0, g: "medium_fast" };
+        let sp = RM.speciesOf(p) || { n: p.sp, t: ["normal"], m: {}, dex: 0, g: "medium_fast" };
         let st = S.calcStats(p);
         let o = { u: p.u, sp: p.sp, n: S.name(p), sn: sp.n, dex: sp.dex, lv: p.lv, g: p.g, sh: !!p.sh, hp: Math.max(0, p.hp), mhp: st[0],
-            st: p.st || null, t: sp.t, ball: p.ball, model: RM.modelOf(p), held: p.held || null, pevo: p.pevo || null, plearn: p.plearn || null };
+            st: p.st || null, t: sp.t, fm: p.fm || null, fn: sp.fn || null, ball: p.ball, model: RM.modelOf(p), held: p.held || null, pevo: p.pevo || null, plearn: p.plearn || null, pas: !!p.pas };
         if (full) {
             o.stats = st; o.iv = p.iv; o.ev = p.ev; o.nat = p.nat; o.ab = p.ab; o.fr = p.fr; o.xp = p.xp;
             o.xpLv = RM.expForLevel(sp.g, p.lv); o.xpNext = p.lv >= RM.cfg("maxPokemonLevel", 100) ? p.xp : RM.expForLevel(sp.g, p.lv + 1);
@@ -189,7 +196,7 @@ RM.mon = {};
 
 /** The GeckoLib model of a Pokemon for client portraits (ctx.npc) and the mob definitions. */
 RM.modelOf = function (p) {
-    let sp = RM.species(typeof p === "string" ? p : p.sp);
+    let sp = RM.speciesOf(p);
     if (!sp) return null;
     let m = sp.m, shiny = typeof p === "object" && p.sh && m.shiny;
     let tex = shiny ? m.shiny : m.tex;
@@ -197,5 +204,5 @@ RM.modelOf = function (p) {
     let geo = { model: "ragnamon:geo/pokemon/" + m.geo, texture: "ragnamon:textures/pokemon/" + tex };
     if (m.anim) geo.animation = "ragnamon:animations/pokemon/" + m.anim;
     if (m.idle) geo.idle = m.idle;
-    return { geo: geo, scale: sp.sc, portrait: m.portrait || null, hb: sp.hb };
+    return { geo: geo, scale: sp.sc, portrait: m.portrait || null, hb: sp.hb, bb: m.bb || null };
 };

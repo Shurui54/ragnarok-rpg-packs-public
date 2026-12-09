@@ -76,7 +76,7 @@
         ctx.textAt(K.fit(ctx, m.n, 100), ix, ry + 1, 1, m.sh ? "#FFAA00" : "#404040", 1, "left", false);
         if (m.sh) ctx.textAt("✦", ix + Math.min(100, ctx.textWidth(m.n)) + 3, ry + 1, 1, "#FFAA00", 1, "left", false);
         K.genderIcon(ctx, m.g, ix + 128, ry + 2);
-        ctx.textAt("Lv. " + m.lv + "   #" + ("00" + m.dex).slice(-4) + " " + m.sn, ix, ry + 11, 0.75, "#404040", 1, "left", false);
+        ctx.textAt(K.fit(ctx, "Lv. " + m.lv + "   #" + ("00" + m.dex).slice(-4) + " " + m.sn + (m.fn ? " (" + m.fn + ")" : ""), 170, 0.75), ix, ry + 11, 0.75, "#404040", 1, "left", false);
         (m.t || []).forEach((t, i) => K.typeIcon(ctx, t, ix + i * 20, ry + 19, 18));
         let r = Math.max(0, m.hp / Math.max(1, m.mhp));
         ctx.fill(ix, ry + 40, 130, 4, "#303030", 1); ctx.fill(ix, ry + 40, 130 * r, 4, K.hpColor(r), 1);
@@ -204,8 +204,11 @@
             let sel = i === V.starterSel;
             if (sel) ctx.inset(cx, cy, 80, 120); else ctx.recess(cx, cy, 80, 120);
             ctx.image(K.TEX + "starterselection/starter_platform_base_" + ((m.t || ["normal"])[0]) + ".png", cx + 4, cy + 86, 72, 19, 0, 0, 113, 30, 113, 30);
-            let px2 = K.fitPx(m.model, 70);
+            // fitted into the tile above the platform and clipped to it, however big the Pokemon is
+            let px2 = K.fitPx(m.model, 72);
+            ctx.clip(cx + 1, cy + 1, 78, 104);
             K.model(ctx, "st" + m.sp, m.model, cx + 40, cy + 96, px2, sel ? 180 + Math.sin(RPG.nowMs() / 700) * 25 : 205);
+            ctx.unclip();
             ctx.textAt(m.sn, cx + 40, cy + 108, 0.75, sel ? "#FFFFFF" : "#303030", 1, "center", sel);
             K.hit(cx, cy, 80, 120, () => { V.starterSel = i; });
         });

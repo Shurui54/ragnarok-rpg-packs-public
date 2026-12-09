@@ -10,7 +10,9 @@
 //               battle, aimed at a player it challenges them
 //    Up / Down  select the previous / next party slot
 //    M          the party screen (summary, moves, held items, evolution)
-//  Right-click your own Pokemon to open its summary.
+//  Right-click your own Pokemon to open its summary, or to ride it when its species can be ridden (sneak-right-click
+//  then opens the summary). Riding follows Cobblemon's riding data: walking and jumping, flying (double-tap jump;
+//  Space climbs, Left Alt dives) and swimming, by species.
 // =====================================================================================
 
 RM.out = {};
@@ -81,7 +83,7 @@ RM.out = {};
         if (!o || o.u !== mon.u) return;
         let e = RPG.world.entityByUuid(o.e);
         if (!e) return;
-        if (e.rpgId !== RM.world.mobId(mon.sp, mon.sh && !!RM.species(mon.sp).m.shiny)) { O.sendOut(p, mon.u, true); return; }
+        if (e.rpgId !== RM.world.mobId(mon)) { O.sendOut(p, mon.u, true); return; }
         RM.world.label(e, mon);
         if (mon.hp <= 0) O.recall(p, true);
     };
@@ -113,14 +115,23 @@ RM.out = {};
     RPG.keys.define("rm_prev", { name: "Previous party Pokemon", defaultKey: "key.keyboard.up", category: "RagnaMon",
         onPress: (p) => { let n = RM.store.party(p).length; if (n) RM.store.select(p, (RM.store.selected(p) + n - 1) % n); } });
     RPG.keys.define("rm_party", { name: "Party / summary", defaultKey: "m", category: "RagnaMon", onPress: (p) => RM.ui.openParty(p) });
+    // Cobblemon's HidePartyBinding (O): the party overlay hides and comes back
+    RPG.keys.define("rm_hide_party", { name: "Hide / show party overlay", defaultKey: "o", category: "RagnaMon", onPress: (p) => RPG.net.send(p, "rm_hud", { toggle: true }) });
 
     RPG.on("entityInteract", (p, e) => {
         if (!e || !RM.world.isPokemon(e)) return;
         let owner = e.getVar("rm.owner", null);
+        // Cobblemon's riding: right-click your own rideable Pokemon to get on (sneak-right-click for its summary); with
+        // its trainer in the driver's seat, other players may take the other seats
+        if (owner && e.rideable && !e.hasTag("rm_battle") && !e.hasTag("rm_pasture") && !p.isSneaking() && RM.cfg("riding.enabled", true)) {
+            let riders = e.passengers || [];
+            if (owner === p.uuid && !riders.some((r) => r.uuid === p.uuid)) { if (p.mount(e)) { RM.fire("ride", p, e); return false; } }
+            else if (owner !== p.uuid && riders.length && riders[0].uuid === owner) { p.mount(e); return false; }
+        }
         if (owner === p.uuid) { RM.ui.openSummary(p, e.getVar("rm.u", null)); return false; }
         if (RM.world.isWild(e)) {
             let mon = e.getVar("rm", null);
-            if (mon) { RM.store.see(p, mon.sp); p.actionbar("&f" + RM.mon.name(mon) + " &7Lv." + mon.lv + "  &8" + RM.species(mon.sp).t.map(RM.typeName).join(" / ")); }
+            if (mon) { RM.store.see(p, mon.sp); p.actionbar("&f" + RM.mon.name(mon) + " &7Lv." + mon.lv + "  &8" + RM.mon.types(mon).map(RM.typeName).join(" / ")); }
             return false;
         }
     });
@@ -130,7 +141,7 @@ RM.out = {};
     RPG.on("death", (p) => O.recall(p, true));
     RPG.on("dimensionChange", (p) => O.recall(p, true));
     RPG.on("entitySpawn", (e, reason) => {
-        if (!e.hasTag || !e.hasTag("rm_owned")) return;
+        if (!e.hasTag || !e.hasTag("rm_owned") || e.hasTag("rm_pasture")) return;
         // a body saved with the world (a crash, a reload) whose trainer isn't walking with it any more
         let owner = e.getVar("rm.owner", null), o = owner ? OUT[owner] : null;
         if (!o || o.e !== e.uuid) { if (!e.hasTag("rm_battle") || !RM.battle.byId(e.getVar("rm.battle", ""))) RPG.schedule(1, () => { let x = RPG.world.entityByUuid(e.uuid); if (x) x.remove(); }); }
@@ -164,7 +175,7 @@ RM.out = {};
     // after /rpg reload the old scripts' state is gone: clear bodies and battle locks the old scripts left behind
     RPG.on("reload", () => {
         RPG.server.players().forEach((p) => {
-            p.nearby(96, { tag: "rm_owned" }).forEach((e) => e.remove());
+            p.nearby(96, { tag: "rm_owned" }).forEach((e) => { if (!e.hasTag("rm_pasture")) e.remove(); });
             p.nearby(96, { tag: "rm_battle" }).forEach((e) => { e.removeTag("rm_battle"); e.setVar("rm.battle", null); e.setAI(true); e.setInvisible(false); });
             RM.store.dirty(p);
         });

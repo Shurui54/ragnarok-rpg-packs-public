@@ -18,7 +18,7 @@ RM.capture = {};
     C.calculate = function (p, entity, mon, ballId, battle) {
         let ball = RM.BALLS[ballId] || { mult: () => 1 };
         if (ball.guaranteed) return { ok: true, shakes: 4, crit: false };
-        let sp = RM.species(mon.sp);
+        let sp = RM.speciesOf(mon);
         let maxHp = RM.mon.maxHp(mon), hp = Math.max(0, mon.hp);
         let inBattle = battle ? 1 : 0.5;
         let ctx = { player: p, mon: mon, entity: entity, battle: battle, turn: battle ? battle.turn : 0 };

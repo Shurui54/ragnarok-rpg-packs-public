@@ -4,13 +4,13 @@
     {
       "id": "dragon_block_ragnarok",
       "name": "Dragon Block Ragnarok",
-      "version": "5.0.4",
+      "version": "5.0.5",
       "description": "An anime martial-arts RPG: races, forms, ki techniques, flight, Dragon Balls, sagas, masters and bosses. GPL-3.0.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later",
-      "file": "addons/dragon_block_ragnarok-5.0.4.zip",
-      "size": 27112444,
-      "sha256": "434f6b7d5e84b0831b0c9a208bd88be48b5fce68df265e977eab9900306172ab",
+      "file": "addons/dragon_block_ragnarok-5.0.5.zip",
+      "size": 27114971,
+      "sha256": "d580dc18740aeaa3d320e1b4c91dca119ba06f67b4c35ca9e6ab3ca0332506f9",
       "requires": [
         "dungeon_maker"
       ],
@@ -300,13 +300,13 @@
     {
       "id": "ragnamon",
       "name": "RagnaMon",
-      "version": "0.2.1",
-      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles and triples) against wild Pokemon, players and NPC trainers, evolution, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
+      "version": "0.3.0",
+      "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles and triples) with move visuals against wild Pokemon, players and NPC trainers, regional forms, evolution, apricorn trees, berry plants, pastures, breeding and eggs, riding, fossils, the Pokedex, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
       "author": "Ragnarok Studios",
       "license": "MPL-2.0 (scripts); Cobblemon art in ragnamonpack is CC BY-NC 3.0",
-      "file": "addons/ragnamon-0.2.1.zip",
-      "size": 805196,
-      "sha256": "0711d50fd6540097d0f8bf9033a805c7d889c8b81b8a571f1c8fc062ad160455",
+      "file": "addons/ragnamon-0.3.0.zip",
+      "size": 1005486,
+      "sha256": "fa0a3c0a4f36728b7fe7b6773908564ac85fc0a237a950f80d11c38ee93b7b30",
       "tags": [
         "pokemon",
         "cobblemon",
@@ -318,6 +318,20 @@
       "engine": ">=0.50.0",
       "icon": "icons/ragnamon.png",
       "iconSha256": "5890e3160fa5a399901fb04a953cf751b5e4abab64be62c8bfe4d7c24f6f6412"
+    },
+    {
+      "id": "ragnaraxiom",
+      "name": "RagnarAxiom",
+      "version": "0.1.0",
+      "description": "An in-world building editor: a builder mode with free flight and a tool bar, box and magic selection with move and resize handles, copy, cut and paste with a live ghost preview, rotate and flip, fill, replace and delete, undo and redo, a block palette with search and a state editor, sculpt and paint brushes, shapes, gravity and melt tools, and blueprints. Edits run in the background a few milliseconds per tick. Operators only by default (permission nodes ragnaraxiom.*).",
+      "author": "Ragnarok Studios",
+      "license": "Proprietary (see LICENSE)",
+      "file": "addons/ragnaraxiom-0.1.0.zip",
+      "size": 177661,
+      "sha256": "3b8de40996d7628cfe213e161cb69db3e092406e0c7799376549a5513419d5ce",
+      "apiLevel": 5,
+      "icon": "icons/ragnaraxiom.png",
+      "iconSha256": "81ad3c8a679d263d19d6de271365b13e05e69ba850fc5de88fe27244cf9b1091"
     }
   ],
   "assets": [
@@ -389,13 +403,13 @@
     {
       "id": "ragnamonpack",
       "name": "RagnaMon art",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "description": "Cobblemon's Pokemon models, animations, textures and cries, plus its items, GUI and block art, used by RagnaMon. CC BY-NC 3.0, credits in CREDITS.md.",
       "parts": [
         {
-          "file": "assets/ragnamonpack-1.0.1.zip",
-          "size": 49303832,
-          "sha256": "c9d0f49db1ed71b49c57a99d076699fd3d7005a07683c339e10f4141e6c75ca8"
+          "file": "assets/ragnamonpack-1.1.0.zip",
+          "size": 49309904,
+          "sha256": "649c22ef034bebd9e18f635c9a3570341c04e0ca3347df02c8379f201fa582ea"
         }
       ],
       "icon": "icons/ragnamonpack.png",

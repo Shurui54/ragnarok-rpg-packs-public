@@ -7,7 +7,9 @@
 //   addon/ragnamon/data/ragnamon/items.json     names of evolution items used by species
 //   addon/ragnamon/datapack/data/ragnamon/tags/worldgen/biome/*.json   Cobblemon's biome tags (every entry optional)
 //
-// usage: node gen_data.mjs <cobblemon checkout> <unzipped showdown dir> <output addon dir>
+// usage: node gen_data.mjs <cobblemon checkout> <unzipped showdown dir | -> <output addon dir>
+// With "-" for the Showdown dir nothing of Showdown's is evaluated: moves.json and types.json are kept from the output
+// addon dir and only the JSON data of the Cobblemon checkout is read.
 import fs from "fs";
 import path from "path";
 import { createRequire } from "module";
@@ -61,6 +63,44 @@ for (const f of walk(path.join(ASSETS, "bedrock/pokemon/resolvers"))) {
 }
 for (const k of Object.keys(resolvers)) resolvers[k].sort((a, b) => (a.order || 0) - (b.order || 0));
 
+// The bind-pose bounds of a geo file in blocks, [half width, top, bottom] around the feet (bone and cube rotations
+// applied), so screens can fit a model into a tile whatever its hitbox says (wings, tails and big bodies reach out).
+const boundsCache = {};
+function geoBounds(rel) {
+    if (rel in boundsCache) return boundsCache[rel];
+    let out = null;
+    try {
+        const d = readJson(path.join(ASSETS, "bedrock/pokemon/models", rel));
+        const g = (d["minecraft:geometry"] || [])[0] || {};
+        const bones = {};
+        for (const b of g.bones || []) bones[b.name] = b;
+        const rot = (pt, pivot, r) => {
+            if (!r || !(r[0] || r[1] || r[2])) return pt;
+            let [x, y, z] = [pt[0] - pivot[0], pt[1] - pivot[1], pt[2] - pivot[2]];
+            const [ax, ay, az] = r.map((v) => v * Math.PI / 180);
+            // bedrock applies Z, then Y, then X
+            let c = Math.cos(az), s = Math.sin(az); [x, y] = [x * c - y * s, x * s + y * c];
+            c = Math.cos(ay); s = Math.sin(ay); [x, z] = [x * c + z * s, -x * s + z * c];
+            c = Math.cos(ax); s = Math.sin(ax); [y, z] = [y * c - z * s, y * s + z * c];
+            return [x + pivot[0], y + pivot[1], z + pivot[2]];
+        };
+        let hw = 0, top = -1e9, bot = 1e9;
+        for (const b of g.bones || []) {
+            for (const c of b.cubes || []) {
+                const o = c.origin || [0, 0, 0], sz = c.size || [0, 0, 0], inf = c.inflate || 0;
+                for (let i = 0; i < 8; i++) {
+                    let pt = [o[0] - inf + (i & 1 ? sz[0] + 2 * inf : 0), o[1] - inf + (i & 2 ? sz[1] + 2 * inf : 0), o[2] - inf + (i & 4 ? sz[2] + 2 * inf : 0)];
+                    pt = rot(pt, c.pivot || [0, 0, 0], c.rotation);
+                    for (let bb = b, n = 0; bb && n < 64; bb = bones[bb.parent], n++) pt = rot(pt, bb.pivot || [0, 0, 0], bb.rotation);
+                    hw = Math.max(hw, Math.abs(pt[0]), Math.abs(pt[2]));
+                    top = Math.max(top, pt[1]); bot = Math.min(bot, pt[1]);
+                }
+            }
+        }
+        if (top > -1e9) out = [hw / 16, top / 16, bot / 16].map((v) => Math.round(v * 100) / 100);
+    } catch (e) { out = null; }
+    return (boundsCache[rel] = out);
+}
 function bedrockRef(expr) {
     const m = /q\.bedrock(?:_primary|_stateful)?\(\s*'([^']+)'\s*,\s*'([^']+)'/.exec(expr || "");
     return m ? { group: m[1], clip: m[2] } : null;
@@ -129,16 +169,19 @@ function modelFor(sp) {
         hurt: group && has(group, "recoil") ? "animation." + group + ".recoil" : undefined,
         attack: group && has(group, "physical") ? "animation." + group + ".physical" : undefined,
         special: group && has(group, "special") ? "animation." + group + ".special" : undefined,
-        portrait: poser ? [poser.portraitScale || 1, ...(poser.portraitTranslation || [0, 0, 0])] : undefined
+        portrait: poser ? [poser.portraitScale || 1, ...(poser.portraitTranslation || [0, 0, 0])] : undefined,
+        bb: geoBounds(geo) || undefined
     };
     for (const k of Object.keys(m)) if (m[k] === undefined || Array.isArray(m[k]) && !m[k].length) delete m[k];
     return m;
 }
 
 // ---------------- moves (Showdown data) ----------------
-const SDMoves = require(path.join(path.resolve(SD), "data/moves.js")).Moves;
+const KEEP = SD === "-";
+const keptJson = (name) => readJson(path.join(OUT, "data/ragnamon", name));
+const SDMoves = KEEP ? {} : require(path.join(path.resolve(SD), "data/moves.js")).Moves;
 const STATUS_IDS = { brn: 1, par: 1, psn: 1, tox: 1, slp: 1, frz: 1 };
-const moves = {};
+const moves = KEEP ? keptJson("moves.json") : {};
 for (const [id, m] of Object.entries(SDMoves)) {
     if (m.isNonstandard === "CAP" || m.isNonstandard === "LGPE" && !lang["cobblemon.move." + id]) continue;
     if (m.isZ || m.isMax) continue;
@@ -222,6 +265,61 @@ for (const [id, m] of Object.entries(SDMoves)) {
     moves[id] = o;
 }
 
+// ---------------- riding ----------------
+// Cobblemon's riding data (species "riding": behaviours per style LAND / AIR / LIQUID with their controller key and
+// ride stat ranges, and seats placed at the model's seat locators), reduced to what RagnaMon's rides use:
+//   ride: { s: [[x, y, z] blocks at scale 1, x right, z forward], land|air|liquid: { k: controller ("horse", "bird",
+//   "dolphin"...), sp: SPEED, ac: ACCELERATION, ju: JUMP, st: STAMINA, sk: SKILL } } (each the low end of its range,
+//   which is what Cobblemon's ride stats start at before boosts). The older composite format (default and alternate
+//   behaviours with "stats.X.ranges") reads the same way.
+const STYLES = { LAND: "land", AIR: "air", LIQUID: "liquid" };
+const RSTATS = { SPEED: "sp", ACCELERATION: "ac", JUMP: "ju", STAMINA: "st", SKILL: "sk" };
+const lowOf = (r) => { const m = /^\s*(-?[0-9.]+)/.exec(String(r == null ? "" : r)); return m ? Number(m[1]) : 0; };
+const keyStyle = (k) => { const m = /^cobblemon:(land|air|liquid)\/(\w+)/.exec(String(k || "")); return m ? [m[1], m[2]] : null; };
+function seatLocators(geoRel) {
+    const out = {};
+    if (!geoRel) return out;
+    let doc;
+    try { doc = readJson(path.join(ASSETS, "bedrock/pokemon/models", geoRel)); } catch (e) { return out; }
+    for (const g of doc["minecraft:geometry"] || []) for (const b of g.bones || []) for (const [k, v] of Object.entries(b.locators || {})) {
+        const at = Array.isArray(v) ? v : v && v.offset;
+        if (/^seat_\d+$/.test(k) && Array.isArray(at)) out[k] = at;
+    }
+    return out;
+}
+function rideOf(r, geoRel) {
+    if (!r) return null;
+    const out = {};
+    if (r.behaviours) {
+        for (const [style, b] of Object.entries(r.behaviours)) {
+            const st = STYLES[style], ks = keyStyle(b && b.key);
+            if (!st || !ks) continue;
+            const o = { k: ks[1] };
+            for (const [stat, short] of Object.entries(RSTATS)) o[short] = lowOf((b.stats || {})[stat]);
+            out[st] = o;
+        }
+    } else if (r.behaviour) {
+        const parts = r.behaviour.key === "cobblemon:composite" ? [r.behaviour.defaultBehaviour, r.behaviour.alternateBehaviour] : [r.behaviour];
+        for (const b of parts) {
+            const ks = keyStyle(b && b.key);
+            if (!ks) continue;
+            const o = { k: ks[1] }, STY = ks[0].toUpperCase();
+            for (const [stat, short] of Object.entries(RSTATS)) o[short] = lowOf((((r.stats || {})[stat] || {}).ranges || {})[STY]);
+            out[ks[0]] = o;
+        }
+    }
+    if (!out.land && !out.air && !out.liquid) return null;
+    const locs = seatLocators(geoRel), seats = [];
+    (r.seats || []).forEach((seat, i) => {
+        const at = locs[seat.locator || ("seat_" + (i + 1))];
+        // model pixels to blocks; Bedrock models face -Z and GeckoLib mirrors x
+        if (at) seats.push([Math.round(-at[0] / 16 * 100) / 100, Math.round(at[1] / 16 * 100) / 100, Math.round(-at[2] / 16 * 100) / 100]);
+        else seats.push(null);
+    });
+    if (seats.length) out.s = seats;
+    return out;
+}
+
 // ---------------- species ----------------
 const EVO_ITEMS = {};
 const species = {};
@@ -284,7 +382,9 @@ for (const [id, d] of Object.entries(allSpecies)) {
         hb: [hb.width || 1, hb.height || 1], sc: d.baseScale || 1, eh: d.standingEyeHeight, lab: d.labels || [],
         egg: d.eggGroups || [], ec: d.eggCycles || 20, ht: d.height, wt: d.weight,
         lv: lv, tm: other.tm, eggm: other.egg, tut: other.tutor,
-        evo: evo, m: model
+        evo: evo, m: model,
+        // the Pokedex entry text (Cobblemon's lang file)
+        desc: (d.pokedex || []).map((k) => lang[k] || "").filter(Boolean).join(" ") || undefined
     };
     if (d.behaviour) {
         const b = d.behaviour, mv = b.moving || {};
@@ -296,10 +396,165 @@ for (const [id, d] of Object.entries(allSpecies)) {
         if (mv.walk && mv.walk.walkSpeed) beh.ws = mv.walk.walkSpeed;
         if (Object.keys(beh).length) species[id].beh = beh;
     }
+    const ride = rideOf(d.riding, model && model.geo);
+    if (ride) species[id].ride = ride;
     if (d.drops && d.drops.entries) {
         species[id].drops = { n: d.drops.amount || 1, e: d.drops.entries.map((x) => ({ i: String(x.item).replace(/^cobblemon:/, "ragnamon:"), q: x.quantityRange, p: x.percentage })) };
     }
 }
+// ---------------- forms ----------------
+// Cobblemon's forms (regional, cosmetic and battle forms), keyed by Showdown's form id (toID of the form name, so the
+// battle species is <species id><form id>, the way Cobblemon's ShowdownSpecies names them). Only what differs from the
+// base species is written. Models: the resolver variations whose aspects the form has, merged in order (Cobblemon's
+// own resolution), plus "shiny" for the shiny look; overlay layers are not baked for forms (the plain texture is used).
+const toID = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function formModel(sp, aspects) {
+    const list = resolvers[sp];
+    if (!list || !aspects.length) return null;
+    const pick = (set) => {
+        let o = null, own = false;
+        for (const r of list) for (const v of r.variations || []) {
+            const asp = v.aspects || [];
+            if (!asp.every((a) => set.includes(a))) continue;
+            if (asp.some((a) => aspects.includes(a))) own = true;
+            o = Object.assign(o || {}, v);
+        }
+        return own ? o : null;
+    };
+    const base = pick(aspects), shiny = pick(aspects.concat(["shiny"]));
+    if (!base || !base.model || !texPath(base.texture)) return null;
+    const geoName = String(base.model).split(":")[1].replace(/\.geo$/, "");
+    if (!geoFiles[geoName]) return null;
+    const poserName = String(base.poser || "").split(":")[1];
+    const poser = posers[poserName];
+    let idle = poseClip(poser, ["STAND", "NONE"], false), walk = poseClip(poser, ["WALK"], false);
+    let swim = poseClip(poser, ["SWIM", "FLOAT"], false), fly = poseClip(poser, ["FLY", "HOVER"], false);
+    let battle = poseClip(poser, ["STAND"], true), sleep = poseClip(poser, ["SLEEP"], false);
+    let group = (idle || walk || battle || {}).group || (poser && poser.rootBone);
+    if (!group || !animFiles[group]) group = animFiles[poserName] ? poserName : animFiles[geoName] ? geoName : group;
+    const conv = (...names) => { for (const n of names) if (group && animNames[group] && animNames[group].has(n)) return { group: group, clip: n }; return null; };
+    if (!idle) idle = conv("ground_idle", "air_idle", "water_idle");
+    if (!walk) walk = conv("ground_walk", "air_fly", "water_swim");
+    if (!swim) swim = conv("water_swim", "water_idle", "surfacewater_swim");
+    if (!fly) fly = conv("air_fly", "air_idle");
+    if (!battle) battle = conv("battle_idle");
+    if (!sleep) sleep = conv("sleep");
+    const clipId = (r) => r ? "animation." + r.group + "." + r.clip : undefined;
+    const has = (g, c) => animNames[g] && animNames[g].has(c);
+    const m = { geo: geoFiles[geoName], tex: texPath(base.texture), shiny: shiny && shiny.texture !== base.texture ? texPath(shiny.texture) || undefined : undefined,
+        anim: group && animFiles[group] ? animFiles[group] : undefined,
+        idle: clipId(idle), walk: clipId(walk), swim: clipId(swim), fly: clipId(fly), battle: clipId(battle), sleep: clipId(sleep),
+        faint: group && has(group, "faint") ? "animation." + group + ".faint" : undefined,
+        cry: group && has(group, "cry") ? "animation." + group + ".cry" : undefined,
+        hurt: group && has(group, "recoil") ? "animation." + group + ".recoil" : undefined,
+        attack: group && has(group, "physical") ? "animation." + group + ".physical" : undefined,
+        special: group && has(group, "special") ? "animation." + group + ".special" : undefined,
+        portrait: poser ? [poser.portraitScale || 1, ...(poser.portraitTranslation || [0, 0, 0])] : undefined,
+        bb: geoBounds(geoFiles[geoName]) || undefined };
+    for (const k of Object.keys(m)) if (m[k] === undefined) delete m[k];
+    return m;
+}
+// "raichu alolan" -> {to: "raichu", fm: "alola"} through the target's form aspects
+function formTarget(text) {
+    const words = String(text || "").trim().split(/\s+/), to = toID(words[0]);
+    const asp = words.slice(1).filter((w) => !w.includes("="));
+    const d = allSpecies[to];
+    if (!d || !asp.length) return { to: to };
+    const f = (d.forms || []).find((x) => asp.every((a) => (x.aspects || []).includes(a)));
+    return f ? { to: to, fm: toID(f.name) } : { to: to, unknown: true };
+}
+let nForms = 0, nFormModels = 0;
+for (const [id, s] of Object.entries(species)) {
+    const d = allSpecies[id];
+    if (!(d.forms || []).length) continue;
+    const fo = {};
+    for (const f of d.forms) {
+        const fid = toID(f.name);
+        if (!fid) continue;
+        const o = { n: f.name, asp: f.aspects || [] };
+        if (f.battleOnly) o.bo = 1;
+        const types = [f.primaryType || d.primaryType, f.primaryType ? f.secondaryType : (f.secondaryType || d.secondaryType)].filter(Boolean).map((t) => t.toLowerCase());
+        if (JSON.stringify(types) !== JSON.stringify(s.t)) o.t = types;
+        if (f.baseStats) o.bs = STAT_KEYS.map((k) => f.baseStats[k] || 1);
+        if (f.evYield) o.ev = STAT_KEYS.map((k) => f.evYield[k] || 0);
+        if (f.abilities) o.ab = f.abilities.map(String);
+        if (f.baseExperienceYield != null) o.xp = f.baseExperienceYield;
+        if (f.catchRate != null) o.cr = f.catchRate;
+        if (f.maleRatio != null && f.maleRatio !== s.mr) o.mr = f.maleRatio;
+        if (f.hitbox) o.hb = [f.hitbox.width || 1, f.hitbox.height || 1];
+        if (f.baseScale) o.sc = f.baseScale;
+        if (f.height != null) o.ht = f.height;
+        if (f.weight != null) o.wt = f.weight;
+        if (f.labels) o.lab = f.labels;
+        if (f.pokedex) { const desc = f.pokedex.map((k) => lang[k] || "").filter(Boolean).join(" "); if (desc) o.desc = desc; }
+        if (f.moves) {
+            const lv = [], other = { tm: [], egg: [], tutor: [] };
+            for (const mv of f.moves) {
+                const [k, name] = String(mv).split(":");
+                if (!moves[name]) continue;
+                if (/^\d+$/.test(k)) lv.push([parseInt(k, 10), name]);
+                else if (other[k]) other[k].push(name);
+            }
+            lv.sort((a, b) => a[0] - b[0]);
+            o.lv = lv; o.tm = other.tm; o.eggm = other.egg; o.tut = other.tutor;
+        }
+        if (f.evolutions) {
+            o.evo = [];
+            for (const e of f.evolutions) {
+                const tgt = formTarget(e.result);
+                if (!tgt.to || tgt.unknown) continue;
+                const base = s.evo.find((x) => x.to === tgt.to) || {};
+                const ev = { to: tgt.to, k: e.variant === "level_up" ? "level" : e.variant === "item_interact" ? "item" : "trade" };
+                if (tgt.fm) ev.fm = tgt.fm;
+                if (e.requiredContext) { ev.item = String(e.requiredContext).replace(/^cobblemon:/, "").replace(/^minecraft:/, "mc:"); EVO_ITEMS[ev.item] = 1; }
+                const req = [];
+                for (const r of e.requirements || []) {
+                    if (r.variant === "level") req.push({ k: "level", min: r.minLevel || 1, max: r.maxLevel });
+                    else if (r.variant === "friendship") req.push({ k: "friendship", min: r.amount || 160 });
+                    else if (r.variant === "time_range") req.push({ k: "time", range: r.range });
+                    else if (r.variant === "held_item") { const it = String(r.itemCondition || "").replace(/^cobblemon:/, "").replace(/^minecraft:/, "mc:"); req.push({ k: "held", item: it }); EVO_ITEMS[it] = 1; }
+                    else if (r.variant === "has_move") req.push({ k: "move", move: r.move });
+                    else if (r.variant === "biome") req.push({ k: "biome", biomes: [].concat(r.biomeCondition || []).map((b) => String(b).replace("#cobblemon:", "#ragnamon:")) });
+                    else req.push({ k: "other", what: r.variant });
+                }
+                if (req.length) ev.req = req;
+                if (e.learnableMoves && e.learnableMoves.length) ev.learn = e.learnableMoves.filter((m) => moves[m]);
+                if (!base.to && !ev.k) continue;
+                o.evo.push(ev);
+            }
+        }
+        const fm = formModel(id, o.asp);
+        if (fm) { o.m = fm; nFormModels++; }
+        fo[fid] = o;
+        nForms++;
+    }
+    if (Object.keys(fo).length) s.fo = fo;
+}
+// base species evolutions into a regional form ("raichu alolan")
+for (const [id, d] of Object.entries(allSpecies)) {
+    if (!species[id]) continue;
+    for (const e of d.evolutions || []) {
+        const result = String(e.result || "");
+        if (!/\s/.test(result)) continue;
+        const tgt = formTarget(result);
+        if (!tgt.fm || !species[tgt.to]) continue;
+        const o = { to: tgt.to, fm: tgt.fm, k: e.variant === "level_up" ? "level" : e.variant === "item_interact" ? "item" : "trade" };
+        if (e.requiredContext) { o.item = String(e.requiredContext).replace(/^cobblemon:/, "").replace(/^minecraft:/, "mc:"); EVO_ITEMS[o.item] = 1; }
+        const req = [];
+        for (const r of e.requirements || []) {
+            if (r.variant === "level") req.push({ k: "level", min: r.minLevel || 1, max: r.maxLevel });
+            else if (r.variant === "biome") req.push({ k: "biome", biomes: [].concat(r.biomeCondition || []).map((b) => String(b).replace("#cobblemon:", "#ragnamon:")) });
+            else if (r.variant === "time_range") req.push({ k: "time", range: r.range });
+            else if (r.variant === "friendship") req.push({ k: "friendship", min: r.amount || 160 });
+            else if (r.variant === "held_item") { const it = String(r.itemCondition || "").replace(/^cobblemon:/, "").replace(/^minecraft:/, "mc:"); req.push({ k: "held", item: it }); EVO_ITEMS[it] = 1; }
+            else req.push({ k: "other", what: r.variant });
+        }
+        if (req.length) o.req = req;
+        if (e.learnableMoves && e.learnableMoves.length) o.learn = e.learnableMoves.filter((m) => moves[m]);
+        species[id].evo.push(o);
+    }
+}
+console.log("forms", nForms, "with their own model", nFormModels);
 // species that evolve into a missing species lose that evolution
 for (const s of Object.values(species)) s.evo = s.evo.filter((e) => species[e.to]);
 // pre-evolution links (for breeding / dex later)
@@ -329,8 +584,17 @@ for (const f of walk(path.join(DATA, "spawn_pool_world"))) {
     if (d.enabled === false || (d.neededInstalledMods || []).length) continue;
     for (const s of d.spawns || []) {
         if (s.type !== "pokemon") continue;
-        const name = String(s.pokemon || "");
-        if (/\s/.test(name) || !species[name]) continue;
+        const name0 = String(s.pokemon || "");
+        let name = name0, form = null;
+        if (/\s/.test(name0)) {
+            // "vulpix alolan": a form picked by its aspects; other property strings (held items, alpha...) are skipped
+            const words = name0.trim().split(/\s+/);
+            if (words.slice(1).some((w) => w.includes("="))) continue;
+            const tgt = formTarget(name0);
+            if (!tgt.fm || !species[tgt.to] || !(species[tgt.to].fo || {})[tgt.fm] || species[tgt.to].fo[tgt.fm].bo) continue;
+            name = tgt.to; form = tgt.fm;
+        }
+        if (!species[name]) continue;
         let c = s.condition || {}, ac = s.anticondition || {};
         for (const pr of s.presets || []) { const P0 = presets[pr]; if (P0) { c = mergeCond(c, P0.condition); ac = mergeCond(ac, P0.anticondition); } }
         if (c.isPokeSnack || c.structures || c.minLureLevel || c.rodType || c.bait || c.isSlimeChunk) continue;
@@ -339,6 +603,7 @@ for (const f of walk(path.join(DATA, "spawn_pool_world"))) {
         if (!P) continue;
         const lvl = String(s.level || "1-100").split("-").map((x) => parseInt(x, 10));
         const e = { s: name, b: s.bucket || "common", w: s.weight || 1, l: [lvl[0], lvl[1] || lvl[0]], p: P };
+        if (form) e.f = form;
         if (c.biomes && c.biomes.length) e.bi = setIndex(c.biomes.map(fixBiome));
         if (ac.biomes && ac.biomes.length) e.nbi = setIndex(ac.biomes.map(fixBiome));
         if (c.timeRange) e.time = c.timeRange;
@@ -377,7 +642,8 @@ for (const kind of ["worldgen/biome", "block"]) {
             return { id: String(id).replace(/^#cobblemon:/, "#ragnamon:").replace(/^cobblemon:/, "ragnamon:"), required: false };
         });
         const rel = path.relative(src, f);
-        const dst = path.join(tagOut, kind, rel);
+        // authored with 1.20.1's folder names (tags/blocks); the engine renames them for 1.21 when it copies the pack
+        const dst = path.join(tagOut, kind === "block" ? "blocks" : kind, rel);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.writeFileSync(dst, JSON.stringify({ replace: false, values }, null, 2));
         tagCount++;
@@ -483,7 +749,7 @@ for (const f of walk(path.join(DATA, "recipe"))) {
 const items = catalog;
 
 // ---------------- type chart (Showdown: damageTaken 0 normal, 1 weak, 2 resist, 3 immune) ----------------
-const TC = require(path.join(path.resolve(SD), "data/typechart.js")).TypeChart;
+const TC = KEEP ? {} : require(path.join(path.resolve(SD), "data/typechart.js")).TypeChart;
 const types = {};
 const TYPES = ["normal", "fire", "water", "grass", "electric", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"];
 for (const att of TYPES) {
@@ -511,7 +777,7 @@ fs.writeFileSync(path.join(dataDir, "items.json"), JSON.stringify({ items: items
 const abilities = {};
 for (const [k, v] of Object.entries(lang)) { const m = /^cobblemon\.ability\.([a-z0-9]+)$/.exec(k); if (m) abilities[m[1]] = { n: v, d: lang[k + ".desc"] || "" }; }
 fs.writeFileSync(path.join(dataDir, "abilities.json"), JSON.stringify(abilities));
-fs.writeFileSync(path.join(dataDir, "types.json"), JSON.stringify({ order: TYPES, chart: types, statusImmune: statusImm }));
+if (!KEEP) fs.writeFileSync(path.join(dataDir, "types.json"), JSON.stringify({ order: TYPES, chart: types, statusImmune: statusImm }));
 console.log("species", Object.keys(species).length, "(no model:", skippedModel.length + ")", "moves", Object.keys(moves).length,
     "spawns", spawns.length, "biome sets", biomeSets.length, "tags", tagCount, "items", Object.keys(items).length, "recipes", recipes.length, "item tags", Object.keys(itemTags).length);
 for (const f of ["species.json", "moves.json", "spawns.json"]) console.log(f, Math.round(fs.statSync(path.join(dataDir, f)).size / 1024), "KB");

@@ -64,14 +64,22 @@ RM.evo = {};
     function allOk(evo, mon, ctx) { return (evo.req || []).every((r) => reqOk(r, mon, ctx)); }
 
     E.levelReady = function (mon) {
-        let sp = RM.species(mon.sp);
+        let sp = RM.speciesOf(mon);
         if (!sp || mon.held === "everstone") return false;
         return sp.evo.some((e) => e.k === "level" && (e.req || []).some((r) => r.k === "level") && allOk(e, mon, { player: null }));
     };
+    /** The evolutions open to a Pokemon now (its form's list), the most specific first (Raichu's Alolan form in its biome). */
     E.candidates = function (p, mon, kind, item) {
-        let sp = RM.species(mon.sp);
+        let sp = RM.speciesOf(mon);
         if (!sp) return [];
-        return sp.evo.filter((e) => e.k === kind && (!item || e.item === item) && allOk(e, mon, { player: p }));
+        return (sp.evo || []).filter((e) => e.k === kind && (!item || e.item === item) && allOk(e, mon, { player: p }))
+            .sort((a, b) => (b.req || []).length - (a.req || []).length);
+    };
+    /** The species and form an evolution leads to: its own form, else the Pokemon's form when the result has it too. */
+    E.resultForm = function (mon, evo) {
+        if (evo.fm) return evo.fm;
+        let to = RM.species(evo.to);
+        return mon.fm && to && to.fo && to.fo[mon.fm] && !to.fo[mon.fm].bo ? mon.fm : null;
     };
     E.byItem = function (p, mon, item) { return E.candidates(p, mon, "item", item)[0] || null; };
 
@@ -81,6 +89,7 @@ RM.evo = {};
         let c = E.candidates(p, mon, "level");
         if (!c.length) return;
         mon.pevo = c[0].to;
+        if (c[0].fm) mon.pevofm = c[0].fm; else delete mon.pevofm;
         RM.msg(p, "&e" + RM.mon.name(mon) + " is ready to evolve! &7Open your party (&fM&7) to evolve it.");
         p.playSound("ragnamon:evolution.notification", 0.8, 1);
         RM.store.dirty(p);
@@ -88,20 +97,21 @@ RM.evo = {};
 
     /** Evolves a Pokemon (saved by the caller unless it's in the party, which this saves). */
     E.evolve = function (p, mon, evo) {
-        let from = RM.species(mon.sp), to = RM.species(evo.to);
+        let from = RM.speciesOf(mon), newFm = E.resultForm(mon, evo), to = RM.speciesOf(evo.to, newFm);
         if (!to) return false;
         if (RM.fire("evolve", p, mon, evo.to) === false) return false;
         let oldName = RM.mon.name(mon), oldMax = RM.mon.maxHp(mon);
         let abIdx = from.ab.filter((a) => a.indexOf(":") < 0).indexOf(mon.ab), wasHidden = from.ab.indexOf("h:" + mon.ab) >= 0;
         mon.sp = evo.to;
+        if (newFm) mon.fm = newFm; else delete mon.fm;
         let normal = to.ab.filter((a) => a.indexOf(":") < 0), hid = to.ab.filter((a) => a.indexOf("h:") === 0).map((a) => a.slice(2));
         mon.ab = wasHidden && hid.length ? hid[0] : normal[Math.max(0, Math.min(normal.length - 1, abIdx))] || mon.ab;
         if (mon.hp > 0) mon.hp = Math.max(1, mon.hp + RM.mon.maxHp(mon) - oldMax);
-        delete mon.pevo;
+        delete mon.pevo; delete mon.pevofm;
         if (evo.consume && mon.held) delete mon.held;
         if (from.n === mon.nick) delete mon.nick;
         (evo.learn || []).forEach((m) => RM.mon.offerMove(mon, m, null));
-        RM.species(mon.sp).lv.forEach((e) => { if (e[0] === 0) RM.mon.offerMove(mon, e[1], null); });
+        RM.speciesOf(mon).lv.forEach((e) => { if (e[0] === 0) RM.mon.offerMove(mon, e[1], null); });
         RM.store.save(p, mon);
         RM.store.catch(p, mon.sp);
         // Nincada leaves a Shedinja behind in a free slot when there's a Poke Ball in the bag
@@ -129,18 +139,18 @@ RM.evo = {};
         let found = RM.store.find(p, String(d.u));
         if (!found || found.where !== "party") return;
         let mon = found.mon;
-        if (d.cancel) { delete mon.pevo; RM.store.save(p, mon); RM.store.dirty(p); return; }
+        if (d.cancel) { delete mon.pevo; delete mon.pevofm; RM.store.save(p, mon); RM.store.dirty(p); return; }
         if (!mon.pevo) return;
-        let evo = (RM.species(mon.sp).evo || []).find((e) => e.to === mon.pevo);
-        if (!evo) { delete mon.pevo; RM.store.save(p, mon); return; }
+        let evo = (RM.speciesOf(mon).evo || []).find((e) => e.to === mon.pevo && (e.fm || null) === (mon.pevofm || null));
+        if (!evo) { delete mon.pevo; delete mon.pevofm; RM.store.save(p, mon); return; }
         E.evolve(p, mon, evo);
     });
 
     /** Trade evolutions: run on a Pokemon that just changed hands. */
     E.afterTrade = function (p, mon, otherMon) {
-        let sp = RM.species(mon.sp);
+        let sp = RM.speciesOf(mon);
         if (!sp || mon.held === "everstone") return;
-        let evo = sp.evo.find((e) => e.k === "trade" && (!e.req || e.req.every((r) => r.k !== "party" || otherMon && (otherMon.sp === String(r.target).split(" ")[0])) && allOk({ req: (e.req || []).filter((r) => r.k !== "party") }, mon, { player: p })));
+        let evo = (sp.evo || []).find((e) => e.k === "trade" && (!e.req || e.req.every((r) => r.k !== "party" || otherMon && (otherMon.sp === String(r.target).split(" ")[0])) && allOk({ req: (e.req || []).filter((r) => r.k !== "party") }, mon, { player: p })));
         if (evo) E.evolve(p, mon, evo);
     };
 })();

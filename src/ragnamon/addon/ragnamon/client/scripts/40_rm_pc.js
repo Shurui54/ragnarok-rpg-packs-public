@@ -41,6 +41,7 @@
         if (m && !picked) {
             K.portrait(ctx, key + m.u, m.model, x + 1, y + 1, CELL - 4, CELL - 4, 205);
             if (m.sh) ctx.textAt("✦", x + CELL - 8, y + 1, 0.5, "#FFE066", 1, "left", true);
+            if (m.pas) ctx.textAt("P", x + 2, y + CELL - 9, 0.5, "#7CFC7C", 1, "left", true);
             if (m.hp <= 0) ctx.fill(x + 1, y + 1, CELL - 4, CELL - 4, "#FF0000", 0.25);
         }
         if (picked) ctx.fill(x + 1, y + 1, CELL - 4, CELL - 4, "#FFFFFF", 0.25);
@@ -48,13 +49,45 @@
         K.hit(x, y, CELL - 2, CELL - 2, onClick);
     }
 
+    /** Cobblemon's pasture panel beside the PC: who is out roaming, eggs waiting. */
+    function pasturePanel(ctx, pa, x, y, w, h) {
+        ctx.panel(x, y, w, h);
+        ctx.label("Pasture " + pa.list.length + "/" + pa.max, x + 7, y + 7);
+        let c = 26;
+        pa.list.forEach((m, i) => {
+            let cx = x + 7 + (i % 4) * c, cy = y + 20 + Math.floor(i / 4) * c;
+            let hov = K.over(ctx.mouseX, ctx.mouseY, cx, cy, c - 2, c - 2);
+            ctx.slot(cx, cy, c - 2);
+            K.portrait(ctx, "pa" + m.u, m.model, cx + 1, cy + 1, c - 4, c - 4, 205);
+            if (m.sh) ctx.textAt("✦", cx + c - 8, cy + 1, 0.5, "#FFE066", 1, "left", true);
+            if (!m.mine) ctx.fill(cx + 1, cy + 1, c - 4, c - 4, "#000000", 0.25);
+            if (hov) {
+                ctx.fill(cx + 1, cy + 1, c - 4, c - 4, "#FFFFFF", 0.2);
+                P.pastureHover = m;
+                if (m.mine) K.hit(cx, cy, c - 2, c - 2, () => send({ a: "unpasture", u: m.u }));
+            }
+        });
+        let hy = y + 20 + 4 * c + 2;
+        let hm = P.pastureHover;
+        if (hm) {
+            ctx.textAt(K.fit(ctx, hm.n, w - 12, 0.75), x + 7, hy, 0.75, hm.sh ? "#FFE066" : "#404040", 1, "left", false);
+            ctx.textAt("Lv. " + hm.lv + (hm.g === "M" ? "  ♂" : hm.g === "F" ? "  ♀" : "") + (hm.mine ? "  (click: recall)" : "  " + (hm.on || "")), x + 7, hy + 9, 0.5, "#404040", 1, "left", false);
+        } else ctx.textAt(K.fit(ctx, "Hold a boxed Pokemon, press Pasture", w - 10, 0.5), x + 7, hy + 4, 0.5, "#606060", 1, "left", false);
+        let ey = y + h - 24;
+        ctx.textAt("Eggs: " + pa.eggs, x + 7, ey + 4, 0.75, "#404040", 1, "left", false);
+        K.button(ctx, "Collect", x + w - 52, ey, 46, 16, () => send({ a: "eggs" }), pa.eggs > 0);
+    }
+
     function render(ctx) {
+        P.pastureHover = null;
         K.hits = [];
         P.hover = null;
         let d = P.d;
         if (!d) return;
-        let x0 = Math.round(ctx.width / 2 - W / 2), y0 = Math.round(ctx.height / 2 - H / 2);
+        let PW = d.pasture ? 120 : 0;
+        let x0 = Math.round(ctx.width / 2 - (W + PW) / 2), y0 = Math.round(ctx.height / 2 - H / 2);
         ctx.panel(x0, y0, W, H);
+        if (d.pasture) pasturePanel(ctx, d.pasture, x0 + W + 4, y0, PW - 4, H);
         // party column
         ctx.label("Party", x0 + 8, y0 + 7);
         [0, 1, 2, 3, 4, 5].forEach((i) => {
@@ -99,6 +132,11 @@
             if (P.confirm) K.button(ctx, "&cRelease " + K.fit(ctx, P.held.mon.n, 50) + "?", x0 + 8, ay, 100, 16, () => { send({ a: "release", u: P.held.mon.u }); P.held = null; P.confirm = false; });
             else K.button(ctx, "Release", x0 + 8, ay, 60, 16, () => { P.confirm = true; });
             K.button(ctx, "Summary", x0 + 112, ay, 60, 16, () => { RPG.net.send("rm_ui", { a: "summary", u: P.held.mon.u }); });
+            if (d.pasture && P.held.where === "pc") {
+                let m = P.held.mon;
+                if (m.pas) K.button(ctx, "Recall", x0 + 176, ay, 54, 16, () => { send({ a: "unpasture", u: m.u }); P.held = null; });
+                else K.button(ctx, "Pasture", x0 + 176, ay, 54, 16, () => { send({ a: "pasture", u: m.u }); P.held = null; }, m.hp > 0);
+            }
         } else ctx.textAt("Click a Pokemon to pick it up, click a slot to put it down.", x0 + 8, ay + 4, 0.5, "#404040", 1, "left", false);
     }
 })();
