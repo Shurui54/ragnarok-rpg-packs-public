@@ -20,8 +20,14 @@ RagnaMon is an addon for the Ragnarok Modding Toolkit. It is a port of **Cobblem
   trees (`ApricornBlock`, `ApricornSaplingBlock`, `ApricornTreeFeature` and the apricorn biome tags and placement)
   and the admin commands with Cobblemon's property strings (`PokemonProperties`). Display text in
   `data/ragnamon/` (species, form, move, ability and item names, item tooltips and the Pokedex entries) is from
-  Cobblemon's `en_us.json` lang file. The battle move visuals (`client/scripts/25_rm_vfx.js`) are RagnaMon's own,
-  drawn with vanilla Minecraft particle textures; no Cobblemon particle art is used.
+  Cobblemon's `en_us.json` lang file. The simple battle move visuals (`client/scripts/25_rm_vfx.js`) are RagnaMon's own,
+  drawn with vanilla Minecraft particle textures (since 0.3.3 they are the fallback for Cobblemon's action effects,
+  below, and the Poke Ball effects use Cobblemon's).
+- Since 0.3.3: the Poke Ball sequence (throwing, capturing, sending out and recalling) follows Cobblemon's
+  `PokeBallItem`, `EmptyPokeBallEntity`, `PokeBallPosableState`, the ball models' animations and
+  `PokemonClientDelegate` (beam timings), and the Pokedex item's use follows `PokedexItem`. The ball particle table
+  `client/scripts/26_rm_ballfx.js` is converted by `tools/build_ballfx.py` from Cobblemon's Bedrock particle files
+  (`bedrock/particles/balls/`, MPL-2.0); their textures, cut into frames, ship in the ragnamonpack (CC BY-NC 3.0).
 - Also since 0.3.0: pastures (`PastureBlock`, `PokemonPastureBlockEntity` and their config), riding (the
   species `riding` data and Cobblemon's ride settings, mapped by `tools/gen_data.mjs` to the toolkit's rideable
   mobs), berry plants (`BerryBlock`, `BerryBlockEntity`, `MulchVariant`, `BerryGroveFeature` and the berry data,
@@ -43,6 +49,16 @@ RagnaMon is an addon for the Ragnarok Modding Toolkit. It is a port of **Cobblem
   Stones and Z-Crystals of Showdown's item data (MIT). The key items use Cobblemon's ids (`key_stone`, `tera_orb`,
   `z_ring`, `dynamax_band`); their recipes are RagnaMon's own. `mods/cobblemongen8/` and the Dynamax formats in
   `data/battle/ragnamon/formats.json` are RagnaMon's own.
+- Since 0.3.3, battle action effects: `data/ragnamon/action_effects.json` is Cobblemon's
+  `data/cobblemon/action_effects` (move, status, stat change, effect damage, activation and start timelines, MPL 2.0)
+  and `client/scripts/27_rm_afx_anims.js` holds Cobblemon's generic move and evolution animations
+  (`bedrock/generic/animations`), both converted by `tools/gen_action_effects.py` with `cobblemon:` renamed to
+  `ragnamon:`. `scripts/41_rm_actionfx.js` runs the timelines as Cobblemon's `ActionEffectTimeline` and its
+  keyframes do (`ActionEffects.getEffect` lookup with `generic_move` as the fallback, the instructions that start
+  them: `MoveInstruction`, `DamageInstruction`, `BoostInstruction`, `CantInstruction`, `ActivateInstruction`), the
+  shiny sparkles follow `PokemonClientDelegate.playWildShinySounds` and the evolution sequence follows
+  `Evolution.forceEvolve`. The particle effects themselves are Cobblemon's Bedrock particle files and pictures in the
+  ragnamonpack, drawn by the toolkit's own particle runtime.
 - RagnaMon's own art, drawn for it and not taken from Cobblemon or anywhere else: the Pokemon Egg, the berry plant
   models and textures, the apricorn seeds, the four key items, the Mega Stones and the Z-Crystals
   (`tools/ragnamon_art.py`, kept in `asset-packs-src/ragnamonpack/`). They ship in the ragnamonpack under the same

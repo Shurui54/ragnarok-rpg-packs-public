@@ -39,7 +39,7 @@ function makePlayer(name) {
     const p = makeEntity("minecraft:player", "", "minecraft:overworld", 0, 64, 0);
     Object.assign(p, { name, uuid: "u-" + name, inv: {}, mode: "survival", money: 0, chat: [],
         isPlayer() { return true; }, asPlayer() { return this; }, tell(m) { this.chat.push(m); }, tellRich(m) { this.chat.push(JSON.stringify(m)); }, actionbar(m) { this.chat.push("[AB]" + m); },
-        playSound() {}, toast(t) { this.chat.push("[TOAST]" + t.title); }, getGameMode() { return this.mode; }, giveItem(i, n) { this.inv[i] = (this.inv[i] || 0) + n; },
+        playSound() {}, music: [], playMusic(id) { this.music.push(String(id)); }, stopMusic() { this.music.push(""); }, toast(t) { this.chat.push("[TOAST]" + t.title); }, getGameMode() { return this.mode; }, giveItem(i, n) { this.inv[i] = (this.inv[i] || 0) + n; },
         countItem(i) { return this.inv[i] || 0; }, takeItem(i, n) { if ((this.inv[i] || 0) < n) return false; this.inv[i] -= n; return true; }, getHeldItem() { return this.held || "minecraft:air"; },
         addMoney(n) { this.money += n; }, isOp() { return true; }, raycast() { return this._ray || { hit: "none" }; },
         slots: [], getStack(i) { return this.slots[i] ? JSON.parse(JSON.stringify(this.slots[i])) : null; }, setStack(i, st) { this.slots[i] = st ? JSON.parse(JSON.stringify(st)) : null; },
@@ -285,10 +285,16 @@ log("after master ball: party", RM.store.party(A).map((m) => m.sp + " ball:" + m
 
 // catching out of battle by throwing
 wild = RM.world.spawn("minecraft:overworld", 5, 64, 5, RM.mon.create("caterpie", 2, {}), null);
+let sentMark = sent.length;
 RM.capture.onBallHit(A, wild, "ultra_ball", 5, 64, 5, { dimension: "minecraft:overworld" });
 advance(300);
+{
+    const cues = sent.slice(sentMark).filter((m) => m.c === "rm_vfx").map((m) => m.d.fx);
+    log("capture cues:", cues.join(","));
+}
 log("after thrown ultra ball:", RM.store.party(A).map((m) => m.sp).join(","), A.chat.slice(-2).join(" / "));
 
+{ const held = Object.keys(RM.ITEM_IDS).filter((k) => { const d = RPG.items._ids["rm_" + k + "#def"]; return d && d.type === "consumable" && d.useTime !== 0 && !d.food; }); log("consumables held in use (none expected without moreUseAnims):", held.join(",") || "none"); if (held.length) errors++; }
 // items, candy, evolution
 const ch = RM.store.party(A)[0];
 A.inv.rm_rare_candy = 20; A.inv.rm_potion = 3;
@@ -948,6 +954,56 @@ function expect(ok, label) { log((ok ? "ok   " : "FAIL ") + label); if (!ok) err
     RPG.commands._c.spawnallpokemon.run(A, ["1", "9"]);
     const sp = Object.values(ENTS).filter((e) => e.tags.has("rm_wild") && e.alive !== false).length - before;
     expect(sp === 9, "/spawnallpokemon 1 9 spawned " + sp);
+}
+// battle music: Cobblemon's three empty events by battle kind, a trainer's or opponent's own theme, stopped at the end
+{
+    const lastMusic = (p) => p.music[p.music.length - 1];
+    const heal = (p) => { const pt = RM.store.party(p); pt.forEach((m) => RM.mon.healFull(m)); RM.store.setParty(p, pt); };
+    fresh(A, [["machop", 30], ["abra", 30]]);
+    let w = RM.world.spawn("minecraft:overworld", 5, 64, 5, RM.mon.create("magikarp", 5, {}), null);
+    RM.battle.startWild(A, w, null);
+    expect(ctx.RAGNAMON.battleMusic(A) === "ragnamon:battle.pvw.default" && lastMusic(A) === "ragnamon:battle.pvw.default", "a wild battle plays battle.pvw.default: " + lastMusic(A));
+    advance(60);
+    msg(A, "rm_battle", { a: "run" });
+    advance(200);
+    expect(!RM.battle.of(A) && ctx.RAGNAMON.battleMusic(A) === null && lastMusic(A) === "", "fleeing stops it: " + JSON.stringify(A.music.slice(-2)));
+    heal(A);
+    ctx.RAGNAMON.battleNpc(A, { name: "Bug Catcher", team: [ctx.RAGNAMON.create("caterpie", 3)] });
+    expect(lastMusic(A) === "ragnamon:battle.pvn.default", "an NPC trainer battle plays battle.pvn.default: " + lastMusic(A));
+    advance(60); ctx.RAGNAMON.endBattle(A); advance(200);
+    expect(!RM.battle.of(A) && lastMusic(A) === "", "ending the battle stops it");
+    heal(A);
+    ctx.RAGNAMON.battleNpc(A, { name: "Brock", team: [ctx.RAGNAMON.create("geodude", 3)], battleTheme: "cobblemon:battle.pvn.gym_leader" });
+    expect(lastMusic(A) === "ragnamon:battle.pvn.gym_leader", "a trainer's battleTheme wins (cobblemon: read as ragnamon:): " + lastMusic(A));
+    battleUntilOver(A, 40); advance(200);
+    expect(!RM.battle.of(A) && lastMusic(A) === "", "winning stops it");
+    heal(A);
+    RM.npcs.defineClass("musictest:gym_leader", { names: ["Misty"], presets: ["ragnamon:trainer"], battleTheme: "ragnamon:battle.pvn.misty", party: { type: "simple", pokemon: ["staryu level=3"] } });
+    const gl = RM.npcs.spawn("musictest:gym_leader", "minecraft:overworld", A.x + 3, A.y, A.z, 3);
+    const gb = RM.npcs.startBattle(gl, A, "single");
+    expect(gb && lastMusic(A) === "ragnamon:battle.pvn.misty", "an NPC class's battleTheme plays against that NPC: " + lastMusic(A));
+    advance(60); ctx.RAGNAMON.endBattle(A); advance(200); gl.remove();
+    heal(A); heal(G);
+    RM.CFG.set("battle.music.pvp", "ragnamon:battle.pvp.server");
+    RM.battle.challenge(A, G); RPG.commands._c.pokebattle.run(G, ["accept"]);
+    expect(RM.battle.of(A) && lastMusic(A) === "ragnamon:battle.pvp.server" && lastMusic(G) === "ragnamon:battle.pvp.server", "the server config picks the PvP event for both players");
+    ctx.RAGNAMON.endBattle(A); advance(200);
+    expect(lastMusic(A) === "" && lastMusic(G) === "", "both players' music stops");
+    RM.CFG.set("battle.music.pvp", "ragnamon:battle.pvp.default");
+    heal(A); heal(G);
+    ctx.RAGNAMON.setBattleTheme(G, "ragnamon:battle.pvp.champion");
+    RM.battle.challenge(A, G); RPG.commands._c.pokebattle.run(G, ["accept"]);
+    expect(lastMusic(A) === "ragnamon:battle.pvp.champion" && lastMusic(G) === "ragnamon:battle.pvp.default", "each player hears the opponent's battle theme: " + lastMusic(A) + " / " + lastMusic(G));
+    ctx.RAGNAMON.endBattle(A); advance(200); ctx.RAGNAMON.setBattleTheme(G, "");
+    heal(A);
+    RM.CFG.set("battle.music.enabled", false);
+    const n = A.music.length;
+    w = RM.world.spawn("minecraft:overworld", 5, 64, 5, RM.mon.create("magikarp", 5, {}), null);
+    RM.battle.startWild(A, w, null);
+    expect(RM.battle.of(A) && A.music.length === n && ctx.RAGNAMON.battleMusic(A) === null, "battle.music.enabled false plays nothing");
+    ctx.RAGNAMON.endBattle(A); advance(200);
+    expect(A.music.length === n, "and stops nothing");
+    RM.CFG.set("battle.music.enabled", true);
 }
 // healing machine
 RM.machines.heal(A, 0, 64, 0);

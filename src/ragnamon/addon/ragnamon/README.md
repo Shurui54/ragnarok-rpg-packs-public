@@ -82,12 +82,39 @@ RAGNAMON.battleMulti([{ player: p }, { name: "Rival", team: [...] }, { name: "Pa
 NPC dialogues use Cobblemon's dialogue JSON (pages, speakers, option, text and auto-continue inputs, timeouts)
 with a MoLang subset for the expressions (`q.player`, `q.npc`, `q.dialogue`, `v.` variables, `?:`, `??`, `&&`).
 
-## What's in this version (0.3.1)
+## Battle music
+
+Like Cobblemon, RagnaMon ships no battle music, only three empty sound events: `ragnamon:battle.pvw.default`
+(against a wild Pokemon), `ragnamon:battle.pvn.default` (against an NPC trainer) and `ragnamon:battle.pvp.default`
+(against players). When a battle starts, each player in it hears the matching event on the Music channel, looping,
+and the game's own music stays quiet until the battle ends, they flee or they leave. With the events empty that
+means a quiet battle.
+
+To add music, make a resource pack (the server's resource pack, or one each player adds) with your `.ogg` files and
+`assets/ragnamon/sounds.json`:
+
+```json
+{
+  "battle.pvw.default": { "sounds": [{ "name": "ragnamon:music/wild_battle", "stream": true }] },
+  "battle.pvn.default": { "sounds": [{ "name": "ragnamon:music/trainer_battle", "stream": true }] },
+  "battle.pvp.default": { "sounds": [{ "name": "ragnamon:music/pvp_battle", "stream": true }] },
+  "battle.pvn.gym_leader": { "sounds": [{ "name": "ragnamon:music/gym_leader", "stream": true }] }
+}
+```
+
+with the files at `assets/ragnamon/sounds/music/wild_battle.ogg` and so on (mono or stereo Ogg Vorbis). Only use
+music you made or may share. Other choices, in `ragnarok_rpg/config/ragnamon.json` (`battle.music`):
+`enabled`, `volume`, and `wild`, `npc` and `pvp` to play other events. An NPC class can name its own with
+`"battleTheme": "ragnamon:battle.pvn.gym_leader"` (Cobblemon's field), a server addon passes `battleTheme` to
+`RAGNAMON.battleNpc`, `RAGNAMON.setBattleTheme(player, id)` sets what a player's opponents hear in PvP, and a wild
+Pokemon entity with the var `rm.battleTheme` plays that event instead.
+
+## What's in this version (0.3.3)
 
 Ported: 905 species (every one Cobblemon has implemented) with models, shiny looks and cries; natures, IVs, EVs,
 experience groups, friendship; Cobblemon's world spawn pool with its biome tags, buckets, light, sky, time, weather,
-moon and block conditions, fishing and the despawner; every Poke Ball and Cobblemon's capture calculator
-(critical captures included); party, 40-box PC, Pokedex seen and caught; battles on the toolkit's Showdown battle
+moon and block conditions, fishing and the despawner; every Poke Ball with its 3D model and Cobblemon's capture calculator
+(critical captures included), capture sequence, send-out and recall with Cobblemon's ball particles; party, 40-box PC, Pokedex seen and caught; battles on the toolkit's Showdown battle
 engine with Cobblemon's battle data: singles, doubles and triples against wild Pokemon (singles), players and NPC
 trainers, multi battles (2v2, teams of players or with trainer partners), every move, ability and held item Showdown
 has, switching, fleeing, catching and bag items with Cobblemon's rules, Mega Evolution, Terastallization, Z-Moves and
@@ -103,7 +130,8 @@ scanner, the Poke Navigator; Healing Machine and PC; Cobblemon's crafting and br
 leaf decay; Rotom's form changes outside battle; Cobblemon's admin commands with its property strings
 (`/pokegive pikachu level=25 shiny`, `/pokeedit`, `/spawnallpokemon`).
 
-Not ported yet: flying and swimming movement for wild Pokemon, battle music, Cobblemon's fossil structures, most
+Not ported yet: flying and swimming movement for wild Pokemon, battle music tracks (the slots are there, see
+"Battle music"), Cobblemon's fossil structures, most
 other out-of-battle form changes. `PARITY.md` has the full list.
 
 ## Licences

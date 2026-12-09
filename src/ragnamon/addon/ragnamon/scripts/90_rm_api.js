@@ -34,6 +34,12 @@
 //    RAGNAMON.battleMulti([{ player: p }, { name: "Rival", team: [...] }, { name: "Partner", team: [...] }, { name: "Rival 2", team: [...] }]);
 //    RAGNAMON.battleNpc(player, { name: "Leon", dynamax: true, team: [...] });   // on the Gen 8 (Dynamax) rules
 //    RAGNAMON.formChange("rotom", "minecraft:furnace", "heat");                  // a form-change item outside battle
+//
+//  Battle music (sound events a resource pack fills, see the README):
+//    RAGNAMON.battleNpc(player, { name: "Brock", team: [...], battleTheme: "ragnamon:battle.pvn.gym_leader" });
+//    RAGNAMON.setBattleTheme(player, "ragnamon:battle.pvp.champion");  // what this player's opponents hear ("" clears)
+//    RAGNAMON.battleMusic(player)                                       // the event playing for them, or null
+//    wild Pokemon: entity.setVar("rm.battleTheme", "ragnamon:battle.pvw.legendary") before the battle starts
 // =====================================================================================
 
 var RAGNAMON = {
@@ -63,6 +69,8 @@ var RAGNAMON = {
     /** The player's multi battle partner (an online player) or null. */
     battlePartner: function (player) { return RM.battle.partner(player); },
     inBattle: function (player) { return !!RM.battle.of(player); },
+    battleMusic: function (player) { return RM.battle.musicOf(player); },
+    setBattleTheme: function (player, id) { player.setVar("rm.battleTheme", id ? String(id) : null); },
     endBattle: function (player) { let B = RM.battle.of(player); if (B) RM.battle.end(B, -1, "cancelled"); },
     species: function (id) { return RM.species(id); },
     speciesList: function () { return RM.speciesIds(); },

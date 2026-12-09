@@ -1,6 +1,62 @@
 # Changelog
 
-## 0.3.1 (unreleased)
+## 0.3.3 (2026-12-09)
+- Battle effects as in Cobblemon: every move, status and stat change now plays Cobblemon's own action effect
+  timeline (`data/ragnamon/action_effects.json`, from `data/cobblemon/action_effects`): its animations on the user
+  and targets, its Bedrock particle effects at the models' locators (Cobblemon's particle files and pictures, in
+  ragnamonpack 1.1.3, which this version needs, drawn by the toolkit's particle runtime) and its sounds, at
+  Cobblemon's timings. Moves without a timeline of their own play Cobblemon's `generic_move` (the move's or its
+  category's animation, then the type's impact effect and sound), as in Cobblemon. Cobblemon's generic whole-model
+  animations (Tackle's lunge, Quick Attack, Growl, Bulldoze...) move the model. The battle waits for each effect as
+  Cobblemon's does, so turns take Cobblemon's time. Statuses play when they hurt or stop a Pokemon (burn, poison,
+  paralysis, sleep, confusion, attraction), stat changes play the boost and unboost effects, effect damage plays its
+  own or the generic damage effect, and Protect and powders play theirs.
+- The simple visuals (projectiles, beams, weather and terrain overlays) stay as the fallback for players whose
+  engine has no Bedrock particle runtime (before 0.50.2) or who have no ragnamonpack 1.1.3; where Cobblemon's
+  effects play they stand down, as Cobblemon draws nothing for weather, terrain, healing or fainting. The contact
+  lunge and the hurt animation on every hit are gone with them: Cobblemon's timelines decide both.
+- Wild shiny Pokemon sparkle as in Cobblemon: within 24 blocks, every 3.5 seconds while not battling, with the
+  shiny ring once each time a player comes near.
+- Evolution as in Cobblemon when the Pokemon is out: it holds still, the evolution animation plays (the spin, its
+  particles and the evolution sound), the species changes 11.2 seconds in and the new one cries. In the party the
+  evolution sound plays, as Cobblemon's UI does.
+- New settings: `battle.actionEffects` (on; off gives the simple visuals and the older, shorter pacing) and
+  `battle.camera` (off, as Cobblemon has no battle camera; on, the battle's players and spectators see the attacker
+  and its target framed while each move plays). `/pokecamera on|off` turns the battle camera off or back on for one
+  player.
+- Poke Balls are drawn as Cobblemon's 3D models in your hand, on the ground and on your head (flat in the inventory),
+  and in flight as the model spinning with its throw animation (on toolkit engines with the `projectileGeo` feature).
+- Using an item no longer plays the eat animation. Balls are thrown at once with an arm swing (one used per throw,
+  none in creative); medicine, stones, candies, vitamins, mints, berries and held items open the party picker at once
+  and nothing is taken when the picker is closed or the item has no effect. As in Cobblemon, the Pokedex is held up
+  like a horn while it scans (let go aimed at nothing to open it), and Cobblemon's food items (the sweets, Whipped
+  Dream, the apples, the Medicinal Leek) are eaten.
+- Right-click your own Pokemon holding a usable item to use it on that Pokemon, as in Cobblemon.
+- Cobblemon's capture sequence: the ball bounces off the Pokemon, opens, pulls it in with the red beam (tinted red and
+  shrinking), shuts, falls, bounces, shakes up to three times with Cobblemon's timing and sounds, then clicks shut with
+  Cobblemon's capture sparks and star or bursts open with the Pokemon growing back out. Ancient balls hop with smoke and
+  use their own sounds and the Hisuian capture effects. The same sequence plays for balls used in battle.
+- Cobblemon's send-out and recall: the ball is thrown from the trainer's hand (NPC trainers too), pops open in the
+  ball's own send flash, sparks and sparkles and the Pokemon grows out; recalling pulls it back in with a red beam.
+- Cobblemon's per-ball particle effects: on toolkit engines with the Bedrock particle runtime (0.50.2) Cobblemon's own
+  ball particle files play from the art pack, and a shiny Pokemon coming out of its ball gets Cobblemon's shiny ring;
+  older engines draw an approximation converted from the same files (`tools/build_ballfx.py`), with their pictures in
+  the art pack. Needs ragnamonpack 1.1.3.
+- Remaining differences from Cobblemon are listed under "Poke Balls and items" in `PARITY.md`.
+- The `ragnamon:natural` block tag also takes `#forge:ores`, so ore blocks from other mods and addons count as
+  natural on Forge 1.20.1 as they do through `#c:ores` on 1.21.1.
+
+## 0.3.2 (2026-12-09)
+- Battle music slots, as in Cobblemon: the sound events `ragnamon:battle.pvw.default` (wild Pokemon),
+  `battle.pvn.default` (NPC trainers) and `battle.pvp.default` (players) play for each player in a battle, looping on
+  the Music channel with the game's own music kept quiet, and stop when the battle ends, they flee or they leave.
+  RagnaMon ships no tracks: the events are empty in ragnamonpack 1.1.2, which this version needs, and a resource
+  pack fills them (see "Battle music" in the README).
+- New settings `battle.music.enabled`, `battle.music.volume` and `battle.music.wild` / `npc` / `pvp` (the events to
+  play), the NPC class field `battleTheme` (Cobblemon's), `battleTheme` for `RAGNAMON.battleNpc` and multi battle
+  trainers, `RAGNAMON.setBattleTheme(player, id)` (what a player's opponents hear) and `RAGNAMON.battleMusic(player)`.
+
+## 0.3.1 (2026-12-09)
 - NPC trainers and dialogues as in Cobblemon: NPC classes and presets (Cobblemon's standard class and RagnaMon's
   youngster, lass, bug catcher, hiker, fisherman, ace trainer and veteran), parties from a fixed list or a
   level-banded pool, Cobblemon's dialogue box with portraits, options, text input and timers, trainer battles from

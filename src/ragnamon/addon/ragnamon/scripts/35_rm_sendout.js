@@ -57,9 +57,8 @@ RM.out = {};
         e.addGoal(1, { type: "float" });
         e.lookAt(p.x, p.eyeY, p.z);
         OUT[p.uuid] = { u: mon.u, e: e.uuid };
-        RPG.world.sound(p.dimension, mon.sh ? "ragnamon:poke_ball.shiny_send_out" : "ragnamon:poke_ball.send_out", x, y, z, 0.8, 1);
-        RPG.world.particle(p.dimension, "minecraft:cloud", x, y + 0.4, z, 12, 0.3, 0.02);
-        RPG.schedule(8, () => { let e2 = RPG.world.entityByUuid(e.uuid); if (e2) RM.world.cry(e2, mon); });
+        // Cobblemon: the ball is thrown from the hand, lands, pops open and the Pokemon grows out of it
+        RM.capture.sendOutShow(e, mon.ball || "poke_ball", { thrower: p, sh: !!mon.sh, quiet: !!quiet, cry: (e2) => RM.world.cry(e2, mon) });
         RM.store.dirty(p);
         return e;
     };
@@ -68,11 +67,8 @@ RM.out = {};
         if (!o) return false;
         delete OUT[p.uuid];
         let e = RPG.world.entityByUuid(o.e);
-        if (e) {
-            if (!quiet) RPG.world.sound(e.dimension, "ragnamon:poke_ball.recall", e.x, e.y, e.z, 0.7, 1);
-            RPG.world.particle(e.dimension, "minecraft:dust 1 0.2 0.2 1.2", e.x, e.y + e.height / 2, e.z, 16, 0.3, 0.02);
-            e.remove();
-        }
+        // Cobblemon: a red beam from the trainer pulls it back in (a quiet recall, such as a swap, takes it at once)
+        if (e) RM.capture.recallShow(e, { to: p, quiet: !!quiet });
         RM.fire("recall", p, o.u);
         RM.store.dirty(p);
         return true;
@@ -101,7 +97,6 @@ RM.out = {};
         if (t && RM.world.isWild(t)) {
             if (sel.hp <= 0) { RM.msg(p, "&c" + RM.mon.name(sel) + " has fainted."); return; }
             O.recall(p, true);
-            RPG.world.sound(p.dimension, "ragnamon:poke_ball.throw", p.x, p.y, p.z, 0.8, 1);
             RM.battle.startWild(p, t, sel.u);
             return;
         }
@@ -152,6 +147,8 @@ RM.out = {};
     RPG.on("entityInteract", (p, e) => {
         if (!e || !RM.world.isPokemon(e)) return;
         let owner = e.getVar("rm.owner", null);
+        // Cobblemon: a usable item in hand (medicine, a stone, a candy, a berry, a held item) is used on your own Pokemon
+        if (owner === p.uuid && RM.items.useOnEntity(p, e)) return false;
         // Cobblemon's riding: right-click your own rideable Pokemon to get on (sneak-right-click for its summary); with
         // its trainer in the driver's seat, other players may take the other seats
         if (owner && e.rideable && !e.hasTag("rm_battle") && !e.hasTag("rm_pasture") && !p.isSneaking() && RM.cfg("riding.enabled", true)) {

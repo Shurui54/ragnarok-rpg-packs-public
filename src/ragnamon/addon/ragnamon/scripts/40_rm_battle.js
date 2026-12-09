@@ -74,6 +74,42 @@ RM.battle = {};
     function pos(i) { return Math.floor(i / 2); }
     function foesOf(B, S) { return B.sides.filter((X) => team(X) !== team(S)); }
     function foeOf(B, S) { return B.multi ? foesOf(B, S)[0] : B.sides[1 - S.i]; }
+
+    // ---------------------------------------------------------------------------------------------
+    //  battle music (Cobblemon's battle themes): each player hears the foes' theme while the battle runs
+    // ---------------------------------------------------------------------------------------------
+    // Cobblemon's three sound events, empty in the ragnamonpack as in Cobblemon (no tracks ship): a resource pack
+    // fills them. pvw: against a wild Pokemon, pvn: against an NPC trainer, pvp: against players.
+    const MUSIC_DEFAULT = { wild: "ragnamon:battle.pvw.default", npc: "ragnamon:battle.pvn.default", pvp: "ragnamon:battle.pvp.default" };
+    const MUSIC = {};       // player uuid -> the sound event their battle music plays
+    BT.MUSIC_DEFAULT = MUSIC_DEFAULT;
+    /** A theme id as given (an NPC class, an addon): "" or a sound event, Cobblemon's namespace read as RagnaMon's. */
+    function themeId(t) { t = t ? String(t).trim() : ""; return t.replace(/^cobblemon:/, "ragnamon:"); }
+    /** The music a player side hears: a foe's own theme (Cobblemon: the opponent's battleTheme), else the configured
+     *  event for the kind of foe (battle.music.wild / npc / pvp). */
+    function musicFor(B, S) {
+        let foes = foesOf(B, S);
+        let own = foes.map((F) => F.theme).find(Boolean);
+        if (own) return own;
+        let kind = foes.some((F) => F.kind === "wild") ? "wild" : foes.some((F) => F.kind === "npc") ? "npc" : "pvp";
+        return themeId(RM.cfg("battle.music." + kind, MUSIC_DEFAULT[kind]));
+    }
+    function musicStart(B, S) {
+        if (!S.uuid || !RM.cfg("battle.music.enabled", true)) return;
+        let id = musicFor(B, S), p = RM.online(S.uuid);
+        if (!id || !p) return;
+        // the engine plays it on the MUSIC channel, looping, and keeps the game's own music quiet until it stops
+        p.playMusic(id, RM.cfg("battle.music.volume", 1), true);
+        MUSIC[S.uuid] = id;
+    }
+    function musicStop(uuid) {
+        if (MUSIC[uuid] === undefined) return;
+        delete MUSIC[uuid];
+        let p = RM.online(uuid);
+        if (p) p.stopMusic();
+    }
+    /** The battle music event playing for a player now, or null (none, or the battle has ended). */
+    BT.musicOf = function (p) { return (p && MUSIC[p.uuid]) || null; };
     function allyOf(B, S) { return B.multi ? B.sides[S.i ^ 2] || null : null; }
     /** The sides of one team in field order (left place first). */
     function field(B, t) { return B.multi ? [B.sides[t], B.sides[t + 2]] : [B.sides[t]]; }
@@ -122,7 +158,8 @@ RM.battle = {};
     /**
      * opts: {kind: "wild" | "pvp" | "npc", format: "singles" | "doubles" | "triples", a: side spec, b: side spec,
      *        center: {dim, x, y, z}, rewards}
-     * side spec: {player, lead} | {wild: entity} | {npc: entity or null, name, team: [pokemon], ai: "random" | "smart", onEnd}
+     * side spec: {player, lead} | {wild: entity} | {npc: entity or null, name, team: [pokemon], ai: "random" | "smart", onEnd,
+     *            battleTheme: a sound event the players facing this trainer hear instead of battle.music.npc}
      */
     BT.start = function (opts) {
         if (!ensureDex()) { RPG.log("[RagnaMon] the battle engine is not available in this build"); return null; }
@@ -144,12 +181,14 @@ RM.battle = {};
             for (let k = 0; k < n; k++) S.act.push(null);
             if (spec.player) {
                 S.kind = "player"; S.uuid = spec.player.uuid; S.name = spec.player.name;
+                S.theme = themeId(spec.player.getVar("rm.battleTheme", ""));
                 let party = RM.store.party(spec.player).map((m) => JSON.parse(JSON.stringify(m)));
                 let lead = spec.lead ? party.findIndex((m) => m.u === spec.lead && m.hp > 0) : -1;
                 if (lead > 0) party.unshift(party.splice(lead, 1)[0]);
                 S.mons = party;
             } else if (spec.wild) {
                 S.kind = "wild"; S.wildEntity = spec.wild.uuid;
+                S.theme = themeId(spec.wild.getVar("rm.battleTheme", ""));
                 let mon = JSON.parse(JSON.stringify(spec.wild.getVar("rm", null)));
                 S.name = "Wild " + RM.mon.name(mon);
                 S.mons = [mon];
@@ -160,6 +199,7 @@ RM.battle = {};
                 S.onEnd = spec.onEnd || null;
                 S.at = spec.at || null;
                 S.keep = !!spec.keepState;
+                S.theme = themeId(spec.battleTheme);
             }
             S.mons.forEach((m, k) => { S.byU[m.u] = k; S.mhp[m.u] = RM.mon.maxHp(m); });
             if (!S.mons.some(alive)) ok = false;
@@ -180,6 +220,7 @@ RM.battle = {};
         LIST[B.id] = B;
         B.sides.forEach((S) => { if (S.uuid) BY[S.uuid] = B.id; });
         if (RM.fire("battleStart", B) === false) { B.how = "cancelled"; cleanup(B); return null; }
+        B.sides.forEach((S) => { if (S.kind === "player") musicStart(B, S); });
         b.on("update", (ev) => { (ev.omniscient || []).forEach((l) => B.lines.push(l)); queueFlush(B); });
         b.on("request", (ev) => {
             let S = B.sides[SIDE_IDS.indexOf(ev.side)];
@@ -275,9 +316,9 @@ RM.battle = {};
         let events = B.events, total = B.t;
         B.events = []; B.t = 0;
         events.forEach((ev) => {
-            if (ev.k === "anim" || ev.k === "faint" || ev.k === "fx" || ev.k === "vfx" || ev.k === "enter" || ev.k === "leave") RPG.schedule(Math.max(1, ev.t), () => playCue(B, ev));
+            if (ev.k === "anim" || ev.k === "faint" || ev.k === "fx" || ev.k === "vfx" || ev.k === "afx" || ev.k === "enter" || ev.k === "leave") RPG.schedule(Math.max(1, ev.t), () => playCue(B, ev));
         });
-        let screenEvents = events.filter((ev) => ev.k !== "anim" && ev.k !== "fx" && ev.k !== "vfx" && ev.k !== "enter" && ev.k !== "leave");
+        let screenEvents = events.filter((ev) => ev.k !== "anim" && ev.k !== "fx" && ev.k !== "vfx" && ev.k !== "afx" && ev.k !== "enter" && ev.k !== "leave");
         B.sides.forEach((S) => {
             if (!S.uuid) return;
             let p = RM.online(S.uuid);
@@ -390,8 +431,20 @@ RM.battle = {};
             if (kw.still === undefined) {
                 // every target of a spread move (Earthquake, Surf...) for the visuals
                 let tl = (kw.spread && kw.spread !== true ? String(kw.spread).split(",").map((x) => ref(B, x)) : [t]).filter(Boolean);
-                cue(B, { k: "anim", s: r.s, u: r.u, a: mv.c === "P" ? "physical" : mv.c === "S" ? "special" : "status", type: mv.t, ts: t ? t.s : null, tu: t ? t.u : null,
-                    move: id, tl: tl.map((x) => [x.s, x.u]), miss: !!kw.miss }, 14);
+                let ev = { k: "anim", s: r.s, u: r.u, a: mv.c === "P" ? "physical" : mv.c === "S" ? "special" : "status", type: mv.t, ts: t ? t.s : null, tu: t ? t.u : null,
+                    move: id, tl: tl.map((x) => [x.s, x.u]), miss: !!kw.miss };
+                let ticks = 14;
+                if (afxOn()) {
+                    // Cobblemon's timeline for the move; the battle goes on when it ends (41_rm_actionfx.js)
+                    ev.afx = RM.afx.effectFor(id, m ? m.sp : null);
+                    ev.hurt = []; ev.fnt = []; ev.hits = 1; ev.failed = false;
+                    let stub = (i) => ({ entityId: -1 - i, onGround: true, isAlive: () => true });
+                    let plan = RM.afx.plan(ev.afx, { users: [stub(0)], targets: tl.map((x, i) => stub(i + 1)), move: afxMove(id, mv),
+                        missed: kw.miss ? tl.map((x, i) => -2 - i) : [], hurt: kw.miss ? [] : tl.map((x, i) => -2 - i), hitCount: 1 });
+                    ticks = Math.max(4, RM.afx.ticks(plan.dur));
+                }
+                B.lastMove = ev;
+                cue(B, ev, ticks);
             }
             if (kw.miss && t) log(B, (v) => nm(B, t, v, true) + " avoided the attack!");
             if (m) RM.fire("moveUsed", B, { mon: m, side: S }, id);
@@ -400,7 +453,17 @@ RM.battle = {};
             let r = ref(B, a[0]);
             if (!r) return;
             setHp(B, r, cond(a[1]));
-            if (!kw.from) cue(B, { k: "anim", s: r.s, u: r.u, a: "hurt" });
+            if (!kw.from && afxOn()) {
+                // the move's own timeline shows the hit (Cobblemon plays nothing more for move damage)
+                if (B.lastMove && B.lastMove.hurt) B.lastMove.hurt.push([r.s, r.u]);
+            } else if (!kw.from) cue(B, { k: "anim", s: r.s, u: r.u, a: "hurt" });
+            if (kw.from && afxOn()) {
+                // effect damage: the status's timeline, else damage_<effect>, else generic_damage (Cobblemon's DamageInstruction)
+                let fid = toID(effName(kw.from)), m0 = refMon(B, r);
+                let st = RM.afx.STATUS[fid === "psn" && m0 && m0.st === "tox" ? "tox" : fid];
+                let id = st && RM.afx.has(st) ? st : RM.afx.has("damage_" + fid) ? "damage_" + fid : "generic_damage";
+                afxCue(B, r, id);
+            }
             hpCue(B, r);
             B.t += 10;
             let from = kw.from ? effName(kw.from) : null;
@@ -437,6 +500,7 @@ RM.battle = {};
             if (!r) return;
             let S = B.sides[r.s], m = monOf(S, r.u);
             if (m) { m.hp = 0; m.st = null; m.slp = 0; S.faintedAt[m.u] = B.turn; }
+            if (B.lastMove && B.lastMove.fnt) B.lastMove.fnt.push([r.s, r.u]);
             log(B, (v) => nm(B, r, v, true) + " fainted!", 2);
             cue(B, { k: "faint", s: r.s, slot: r.slot, u: r.u }, 22);
             if (m) RM.fire("faint", B, { mon: m, side: S });
@@ -494,6 +558,7 @@ RM.battle = {};
         "-miss": (B, a) => { let t = ref(B, a[1]); log(B, t ? (v) => nm(B, t, v, true) + " avoided the attack!" : "The attack missed!"); },
         "-fail": (B, a, kw) => {
             let r = ref(B, a[0]);
+            if (B.lastMove) B.lastMove.failed = true;
             if (kw.from && kw.from.indexOf("ability:") === 0 && r) log(B, (v) => "[" + nm(B, r, v, true) + "'s " + effName(kw.from) + "]", 6);
             if (a[1] === "unboost" && r) log(B, (v) => nm(B, r, v, true) + "'s stats were not lowered!");
             else if (a[1] === "tox" || a[1] === "psn" || a[1] === "brn" || a[1] === "par" || a[1] === "slp" || a[1] === "frz") log(B, (v) => nm(B, r, v, true) + " is already " + ({ tox: "poisoned", psn: "poisoned", brn: "burned", par: "paralyzed", slp: "asleep", frz: "frozen" }[a[1]]) + "!");
@@ -501,12 +566,13 @@ RM.battle = {};
         },
         "-notarget": (B) => log(B, "But there was no target..."),
         "-nothing": (B) => log(B, "But nothing happened!"),
-        "-hitcount": (B, a) => log(B, a[1] === "1" ? "The Pokemon was hit 1 time!" : "The Pokemon was hit " + a[1] + " times!"),
+        "-hitcount": (B, a) => (B.lastMove ? (B.lastMove.hits = parseInt(a[1], 10) || 1) : 0, log(B, a[1] === "1" ? "The Pokemon was hit 1 time!" : "The Pokemon was hit " + a[1] + " times!")),
         "-ohko": (B) => log(B, "It's a one-hit KO!"),
         "cant": (B, a) => {
             let r = ref(B, a[0]);
             if (!r) return;
             let why = effName(a[1]);
+            if (afxOn()) { let st = RM.afx.STATUS[toID(why)]; if (st) afxCue(B, r, st); }
             if (CANT[why]) log(B, (v) => nm(B, r, v, true) + CANT[why]);
             else if (why === "Disable" || why === "Taunt" || why === "Imprison" || why === "Heal Block" || why === "Throat Chop" || why === "Gravity" || why === "Choice Lock")
                 log(B, (v) => nm(B, r, v, true) + " can't use " + (a[2] ? moveName(a[2]) : "that move") + "!");
@@ -556,6 +622,7 @@ RM.battle = {};
         "-activate": (B, a, kw) => {
             let r = ref(B, a[0]), e = effName(a[1]);
             if (!r) return;
+            if (afxOn()) { let st = RM.afx.STATUS[toID(e)]; afxCue(B, r, st || "activate_" + toID(e)); }
             if (e === "Protect" || e === "Detect" || e === "King's Shield" || e === "Spiky Shield" || e === "Baneful Bunker" || e === "Silk Trap" || e === "Burning Bulwark") log(B, (v) => nm(B, r, v, true) + " protected itself!");
             else if (e === "confusion") log(B, (v) => nm(B, r, v, true) + " is confused!", 10);
             else if (e === "Substitute") log(B, (v) => "The substitute took damage for " + nm(B, r, v, false) + "!");
@@ -633,6 +700,17 @@ RM.battle = {};
         else if (amount === 0) log(B, (v) => nm(B, r, v, true) + "'s " + stat + " won't go any " + (sign > 0 ? "higher" : "lower") + "!");
         else log(B, (v) => nm(B, r, v, true) + "'s " + stat + " " + (sign > 0 ? ["rose!", "rose sharply!", "rose drastically!"] : ["fell!", "harshly fell!", "severely fell!"])[Math.min(2, amount - 1)]);
         cue(B, { k: "vfx", s: r.s, u: r.u, fx: sign > 0 ? "boost" : "unboost", stat: a[1], n: amount });
+        if (amount !== 0 && afxOn()) afxCue(B, r, sign > 0 ? "boost" : "unboost");
+    }
+    /** Whether battles play Cobblemon's action effects (41_rm_actionfx.js) rather than the simple visuals alone. */
+    function afxOn() { return !!(RM.afx && RM.afx.ready && RM.cfg("battle.actionEffects", true)); }
+    /** Cobblemon's move fields for MoLang (q.move.name, type, damage_category). */
+    function afxMove(id, mv) { return { name: id, type: mv.t || "normal", damage_category: mv.c === "P" ? "physical" : mv.c === "S" ? "special" : "status" }; }
+    /** A timeline on one Pokemon (status, stat change, effect damage); the battle waits until it releases its hold. */
+    function afxCue(B, r, id) {
+        if (!RM.afx.has(id)) return;
+        let plan = RM.afx.plan(id, { users: [{ entityId: -1, onGround: true, isAlive: () => true }], targets: [], move: {} });
+        cue(B, { k: "afx", s: r.s, u: r.u, id: id }, RM.afx.ticks(plan.hold));
     }
 
     function switchIn(B, a, dragged) {
@@ -693,19 +771,20 @@ RM.battle = {};
         if (!e) return;
         e.setAI(false); e.addTag("rm_battle"); e.setVar("rm.battle", B.id);
         S.entities[u] = e.uuid;
-        RPG.world.sound(B.center.dim, "ragnamon:poke_ball.send_out", spot.x, spot.y, spot.z, 0.8, 1);
         let from = anchorOf(B, S);
-        vfx(B, { fx: "sendout", e: e.entityId, ball: m.ball || "poke_ball", sh: !!m.sh, from: from && from.entityId !== undefined ? from.entityId : null });
+        // Cobblemon: the trainer (a player or an NPC) throws the ball to the spot and the Pokemon grows out of it
+        if (RM.cfg("battle.moveEffects", true)) RM.capture.sendOutShow(e, m.ball || "poke_ball", { thrower: from && from.entityId !== undefined ? from : null, sh: !!m.sh, battle: true, b: B.id });
+        else RPG.world.sound(B.center.dim, "ragnamon:poke_ball.send_out", spot.x, spot.y, spot.z, 0.8, 1);
         faceFoes(B);
     }
     function leave(B, S, u) {
         if (S.kind === "wild") return;
         let e = entityOf(B, S, u);
         if (e) {
-            RPG.world.sound(e.dimension, "ragnamon:poke_ball.recall", e.x, e.y, e.z, 0.7, 1);
+            // Cobblemon: the trainer's red beam pulls it back in; it stops being a battler at once
             let to = anchorOf(B, S);
-            vfx(B, { fx: "recall", x: e.x, y: e.y + e.height / 2, z: e.z, h: e.height, to: to && to.entityId !== undefined ? to.entityId : null });
-            e.remove();
+            e.removeTag("rm_battle"); e.setVar("rm.battle", null);
+            RM.capture.recallShow(e, { to: to && to.entityId !== undefined ? to : null, quiet: !RM.cfg("battle.moveEffects", true) || !LIST[B.id], b: B.id });
         }
         delete S.entities[u];
     }
@@ -724,6 +803,7 @@ RM.battle = {};
     function vfx(B, d) {
         if (!B.center || !RM.cfg("battle.moveEffects", true)) return;
         d.b = B.id;
+        if (afxOn()) d.cob = 1;
         RPG.server.players().forEach((p) => {
             if (p.dimension !== B.center.dim || Math.hypot(p.x - B.center.x, p.z - B.center.z) > 64) return;
             RPG.net.send(p, "rm_vfx", d);
@@ -745,6 +825,22 @@ RM.battle = {};
             if (i === 6) e.lookAt(fe.x, fe.y + fe.height / 2, fe.z);
         }));
     }
+    /**
+     * The optional battle camera (battle.camera, off by default: Cobblemon has none): the battle's players and
+     * spectators who have not turned it off (/pokecamera off) see the attacker and its target framed while the move plays.
+     */
+    function afxCamera(B, user, target, seconds) {
+        if (!RM.cfg("battle.camera", false) || !user) return;
+        let d = { fx: "afx", k: "cam", b: B.id, e: user.entityId, to: target ? target.entityId : undefined, s: Math.min(8, Math.max(1, seconds || 2)) };
+        let uuids = B.sides.map((S) => S.uuid).filter(Boolean).concat(Object.keys(B.spect || {}));
+        uuids.forEach((u) => { let p = RM.online(u); if (p && p.getVar("rm.camera", true) !== false) RPG.net.send(p, "rm_vfx", d); });
+    }
+    /** The species model of a battling Pokemon's entity (for the animations an action effect names). */
+    function afxModel(B, ent) {
+        let found = null;
+        B.sides.forEach((S) => { if (!found) (S.act || []).forEach((u) => { if (!found && u) { let x = entityOf(B, S, u); if (x && x.entityId === ent.entityId) { let m = monOf(S, u); if (m) found = RM.speciesOf(m).m || null; } } }); });
+        return found;
+    }
     function playCue(B, ev) {
         if (!LIST[B.id]) return;
         if (ev.k === "vfx" && ev.s === undefined) { vfx(B, { fx: ev.fx, w: ev.w, f: ev.f, on: ev.on }); return; }
@@ -755,7 +851,20 @@ RM.battle = {};
         let m = monOf(S, ev.u), e = entityOf(B, S, ev.u);
         if (!m || !e) return;
         let model = RM.speciesOf(m).m || {};
-        if (ev.k === "anim") {
+        if (ev.k === "anim" && ev.afx && afxOn()) {
+            let targets = (ev.tl || []).map((x) => entityAt(B, x[0], x[1])).filter(Boolean);
+            let ids = (list) => (list || []).map((x) => entityAt(B, x[0], x[1])).filter(Boolean).map((x) => x.entityId);
+            let mv = RM.move(ev.move) || {};
+            RM.afx.run(ev.afx, { users: [e], targets: targets, move: afxMove(ev.move, mv), missed: ev.miss ? targets.map((x) => x.entityId) : [],
+                hurt: ids(ev.hurt), failed: !!ev.failed, hitCount: ev.hits || 1, targetFainted: (ev.fnt || []).length > 0,
+                send: (d) => vfx(B, d), model: (x) => afxModel(B, x) });
+            afxCamera(B, e, targets[0] || null, RM.afx.plan(ev.afx, { users: [e], targets: targets, move: afxMove(ev.move, mv), hurt: ids(ev.hurt) }).dur);
+            // clients without the Bedrock particle runtime draw the simple visual instead (25_rm_vfx.js)
+            vfx(B, { fx: "move", m: ev.move, t: mv.t || ev.type || "normal", c: mv.c || "X", ct: mv.ct ? 1 : 0, snd: mv.snd ? 1 : 0, tg: mv.tg || "normal",
+                e: e.entityId, to: targets.map((x) => x.entityId), miss: ev.miss ? 1 : 0 });
+        } else if (ev.k === "afx") {
+            RM.afx.run(ev.id, { users: [e], targets: [], move: {}, send: (d) => vfx(B, d), model: (x) => afxModel(B, x) });
+        } else if (ev.k === "anim") {
             let clip = ev.a === "physical" ? model.attack || model.cry : ev.a === "special" ? model.special || model.cry : ev.a === "hurt" ? model.hurt : ev.a === "status" ? model.cry : null;
             if (clip) e.playAnimation(clip);
             if (ev.a === "hurt") { vfx(B, { fx: "hurt", e: e.entityId }); return; }
@@ -1102,14 +1211,15 @@ RM.battle = {};
         if (!thrown && p.getGameMode() !== "creative" && !p.takeItem("rm_" + ballId, 1)) return;
         S.sent = true;
         sendTo(B, p, "rm_battle", stateFor(B, p));
-        RPG.world.sound(e.dimension, "ragnamon:poke_ball.hit", e.x, e.y, e.z, 0.8, 1);
         let res = RM.capture.calculate(p, e, target, ballId, B);
         log(B, (v) => (v === S.i ? "You" : S.name) + " threw a " + RM.items.name(ballId) + "!", 4);
         sendEvents(B);
-        let end = RM.capture.playShakes(e, ballId, res.shakes, res.ok, res.crit) || 60;
-        RPG.schedule(end + 4, () => {
+        // the ball thrown in the world hit where it hit; one from the bag arrives from the thrower's side
+        let hit = thrown ? RM.capture.lastHit[p.uuid] : null;
+        delete RM.capture.lastHit[p.uuid];
+        RM.capture.playCapture(e, ballId, res, { from: hit ? { x: hit.x, y: hit.y, z: hit.z } : null, dir: hit ? hit.dir : null, thrower: p, battle: true }, (ok) => {
             if (B.over || !LIST[B.id]) return;
-            if (res.ok) { B.how = "caught"; B.caught = { ball: ballId, u: target.u, mon: JSON.parse(JSON.stringify(target)) }; B.b.capture(foe.sid + "a", S.sid + "a"); }
+            if (ok) { B.how = "caught"; B.caught = { ball: ballId, u: target.u, mon: JSON.parse(JSON.stringify(target)) }; B.b.capture(foe.sid + "a", S.sid + "a"); }
             else { B.b.captureFail(foe.sid + "a", S.sid + "a", Math.min(3, res.shakes)); B.b.choose(S.sid, "pass"); }
         });
     }
@@ -1340,6 +1450,7 @@ RM.battle = {};
             B.spect = {};
             if (S.uuid) {
                 delete BY[S.uuid];
+                musicStop(S.uuid);
                 let p = RM.online(S.uuid);
                 if (p) {
                     sendTo(B, p, "rm_battle", { id: B.id, over: true, closed: true });
@@ -1426,7 +1537,7 @@ RM.battle = {};
         let yaw = (p.yaw || 0) * Math.PI / 180;
         let at = npc ? null : { x: p.x - Math.sin(yaw) * 8, y: p.y, z: p.z + Math.cos(yaw) * 8 };
         let c = npc ? { dim: npc.dimension, x: (p.x + npc.x) / 2, y: p.y, z: (p.z + npc.z) / 2 } : { dim: p.dimension, x: (p.x + at.x) / 2, y: p.y, z: (p.z + at.z) / 2 };
-        return BT.start({ kind: "npc", format: opts.format, dynamax: opts.dynamax, a: { player: p, lead: opts.lead }, b: { npc: npc, at: at, name: opts.name || (npc ? npc.customName || npc.name : "Trainer"), team: opts.team, ai: opts.ai, onEnd: opts.onEnd, keepState: opts.keepState }, center: c, rewards: opts.rewards });
+        return BT.start({ kind: "npc", format: opts.format, dynamax: opts.dynamax, a: { player: p, lead: opts.lead }, b: { npc: npc, at: at, name: opts.name || (npc ? npc.customName || npc.name : "Trainer"), team: opts.team, ai: opts.ai, onEnd: opts.onEnd, keepState: opts.keepState, battleTheme: opts.battleTheme }, center: c, rewards: opts.rewards });
     };
     /**
      * A multi battle (2v2, Cobblemon's multi battles): four sides in Showdown's "multi" game type, sides 0 and 2
@@ -1447,7 +1558,7 @@ RM.battle = {};
         let specs = sides.map((x, i) => {
             if (x.player) return { player: x.player, lead: x.lead };
             let at = x.npc ? null : { x: p0.x - Math.sin(yaw) * 8 + (i >= 2 ? 1.6 : 0), y: p0.y, z: p0.z + Math.cos(yaw) * 8 };
-            return { npc: x.npc || null, at: at, name: x.name || (x.npc ? x.npc.customName || x.npc.name : "Trainer"), team: x.team, ai: x.ai, onEnd: x.onEnd, keepState: x.keepState };
+            return { npc: x.npc || null, at: at, name: x.name || (x.npc ? x.npc.customName || x.npc.name : "Trainer"), team: x.team, ai: x.ai, onEnd: x.onEnd, keepState: x.keepState, battleTheme: x.battleTheme };
         });
         let kind = specs.every((x) => x.player) ? "pvp" : "npc";
         return BT.start({ kind: kind, format: "multi", sides: specs, center: c, rewards: opts.rewards });

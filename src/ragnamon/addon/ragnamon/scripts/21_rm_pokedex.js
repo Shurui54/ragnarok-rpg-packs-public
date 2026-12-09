@@ -18,10 +18,15 @@ RM.pokedexItem = {};
     const APRICORN = { red: "red", yellow: "yellow", green: "green", blue: "blue", pink: "pink", black: "black", white: "white" };
     const SCANS = {};
     D.ids = {};
+    D.HELD = !!(RPG.platform && RPG.platform.has && RPG.platform.has("moreUseAnims"));
     D.COLORS.forEach((c) => {
         let name = "rm_pokedex_" + c;
-        let ref = RPG.items.define(name, { name: "Pokedex", lore: "&7Right-click: open. Aim at a Pokemon: scan it.", model: "ragnamon:rpg/item/pokedexes/pokedex_" + c,
-            tab: "RagnaMon", maxStack: 1, type: "consumable", consume: false, onUse: (p) => { D.use(p); return false; } });
+        // Cobblemon's PokedexItem: held up like a horn for as long as the button is held (scanning what it is aimed at);
+        // let go without a scan and the Pokedex opens. An engine without that animation keeps the instant use.
+        let def = { name: "Pokedex", lore: "&7Right-click: open. Hold it on a Pokemon: scan it.", model: "ragnamon:rpg/item/pokedexes/pokedex_" + c,
+            tab: "RagnaMon", maxStack: 1, type: "consumable", consume: false, useTime: 0, onUse: (p) => { D.use(p); return false; } };
+        if (D.HELD) { delete def.onUse; Object.assign(def, { useTime: 72000, useAnim: "horn", onReleaseUsing: (p) => D.release(p) }); }
+        let ref = RPG.items.define(name, def);
         D.ids[c] = "ragnarok_rpg:" + (RPG.items.id(name) || ref);
         RM.ITEM_IDS["pokedex_" + c] = D.ids[c];
     });
@@ -59,5 +64,17 @@ RM.pokedexItem = {};
             RM.ui.openDex(p, mon.sp);
         };
         RPG.schedule(5, step);
+    };
+    // held use (Cobblemon): aimed at a Pokemon, holding it scans; let go before the scan finished and it stops,
+    // let go aimed at nothing and the Pokedex opens
+    D.isDex = (id) => Object.keys(D.ids).some((c) => D.ids[c] === id);
+    if (D.HELD) RPG.on("itemUseStart", (p, stack) => {
+        if (!stack || !D.isDex(stack.id)) return;
+        if (aimed(p)) D.use(p);
+    });
+    D.release = function (p) {
+        let s = SCANS[p.uuid];
+        if (s) { delete SCANS[p.uuid]; p.actionbar("&7Scan interrupted."); return; }
+        if (!aimed(p)) { p.playSound("ragnamon:item.pokedex.open", 0.6, 1); RM.ui.openDex(p); }
     };
 })();

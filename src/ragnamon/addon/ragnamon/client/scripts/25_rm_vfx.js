@@ -422,28 +422,196 @@
                 vy: up ? 0.12 : -0.1, size: 0.22, life: 12, color: up ? c : "#6080FF", blend: "additive", fullbright: true, fade: "life", collide: false, friction: 1 });
         } });
     }
-    function sendOutFx(d) {
-        let e = ent(d.e), from = ent(d.from);
-        if (!e) return;
-        let p = mid(e, 0.5), col = BALL_COLOR[d.ball] || "#FFFFFF";
-        if (from) {
-            let l = id(), a = mid(from, 0.7);
-            try { RPG.world3d.line(l, { from: [a.x, a.y, a.z], to: [p.x, p.y, p.z], width: 0.12, color: "#FFFFFF", alpha: 0.8, blend: "additive", ticks: 5 }); } catch (ex) {}
+    // ---------------------------------------------------------------------------------------------
+    //  Poke Balls: Cobblemon's own ball particles (RMC.BALLFX, made from its particle files by
+    //  tools/build_ballfx.py; the pictures are in the art pack under ragnamon:balls/)
+    // ---------------------------------------------------------------------------------------------
+    /** A Molang tree from build_ballfx.py, worked out with the variables in v (an unset one is 0, as in Molang). */
+    function mol(t, v) {
+        if (typeof t === "number") return t;
+        if (!Array.isArray(t)) return 0;
+        switch (t[0]) {
+            case "r": { let a = mol(t[1], v), b = mol(t[2], v); return a + Math.random() * (b - a); }
+            case "ri": { let a = Math.round(mol(t[1], v)), b = Math.round(mol(t[2], v)); return a + Math.floor(Math.random() * (b - a + 1)); }
+            case "v": { let x = v[t[1]]; return typeof x === "number" ? x : 0; }
+            case "neg": return -mol(t[1], v);
+            case "cos": return Math.cos(mol(t[1], v) * Math.PI / 180);
+            case "sin": return Math.sin(mol(t[1], v) * Math.PI / 180);
+            case "+": return mol(t[1], v) + mol(t[2], v);
+            case "-": return mol(t[1], v) - mol(t[2], v);
+            case "*": return mol(t[1], v) * mol(t[2], v);
+            case "/": { let d = mol(t[2], v); return d === 0 ? 0 : mol(t[1], v) / d; }
         }
-        flash(p, "#FFFFFF", 1.5 + e.height * 0.5);
-        burst(p, { c: [col, "#FFFFFF", col], tex: TX.glitter, add: true }, 18, 0.35, 0.2, 12);
-        ringAt({ x: e.x, y: e.y + 0.1, z: e.z }, { c: ["#FFFFFF", col, col], tex: TX.gen, add: true }, 1.4, 18, 0);
-        if (d.sh) for (let i = 0; i < 8; i++) spr({ texture: TX.glint, x: p.x + rnd(-1, 1) * e.width, y: p.y + rnd(-0.5, 0.8) * e.height, z: p.z + rnd(-1, 1) * e.width,
-            size: 0.3, life: 18, color: "#FFE060", blend: "additive", fullbright: true, fade: 8, collide: false });
+        return 0;
     }
-    function recallFx(d) {
-        let p = { x: d.x, y: d.y, z: d.z }, to = ent(d.to);
-        flash(p, "#FF5050", 1 + (d.h || 1) * 0.5);
-        burst(p, { c: ["#FFB0B0", "#FF4040", "#C02020"], tex: TX.glitter, add: true }, 14, 0.2, 0.2, 10);
-        if (to) {
-            let l = id(), a = mid(to, 0.7);
-            try { RPG.world3d.line(l, { from: [p.x, p.y, p.z], to: [a.x, a.y, a.z], width: 0.18, color: "#FF4040", alpha: 0.85, blend: "additive", ticks: 6 }); } catch (ex) {}
+    /** "#RRGGBBAA" (the particle files' order) as "#AARRGGBB". */
+    function argb(c) { let h = String(c).replace("#", ""); return h.length === 8 ? "#" + h.slice(6) + h.slice(0, 6) : "#" + h; }
+    function unit() { let a = Math.random() * 6.283, z = rnd(-1, 1), r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; }
+    V.ballFxPlayed = 0;
+    V.ballFxBedrock = 0;
+    V.ballBedrock = true;   // tests turn it off to see the fallback
+    /** Whether this computer plays the art pack's Bedrock particle files itself (toolkit 0.50.2, "bedrockParticles"). */
+    function bedrockOn() {
+        try { return V.ballBedrock && RPG.platform.has("bedrockParticles") && !!RPG.particles.effect; } catch (e) { return false; }
+    }
+    /** Plays a Bedrock effect from the art pack by identifier; false when this computer can't (then the fallback draws). */
+    function bedrock(id, spec) {
+        if (!id || !bedrockOn()) return false;
+        try { return RPG.particles.effectExists(id) && RPG.particles.effect(id, spec) > 0; } catch (e) { return false; }
+    }
+    /**
+     * Plays Cobblemon's particle effect key ("pokeball/battle/sendflash", "capture/capturestar"...) at at() (a function
+     * giving {x, y, z}, so it can follow an entity). A ball without its own effect uses the Poke Ball's. Where the
+     * engine has the Bedrock particle runtime and the art pack has the file, Cobblemon's own emitter plays (by its
+     * identifier, the table's fourth entry), at the point at() gives when it starts, as Cobblemon's ParticleStorm does.
+     * Otherwise this approximates it: instant emitters spawn their particles at once; steady ones keep spawning for
+     * their active time (up to their maximum). Not ported there: x/z acceleration and emitter events (see PARITY.md).
+     */
+    function ballFx(key, at) {
+        let F = RMC.BALLFX;
+        if (!F || !at) return false;
+        let def = F.fx[key] || F.fx[String(key).replace(/^[^/]+/, "pokeball")];
+        if (!def) return false;
+        if (def[3] && bedrockOn()) {
+            let p = at();
+            if (!p) return false;
+            if (bedrock(def[3], { x: p.x, y: p.y, z: p.z })) { V.ballFxPlayed++; V.ballFxBedrock++; return true; }
         }
+        let S = F.tpl[def[0]], tex = [], frames = Math.max(1, def[2]);
+        for (let i = 0; i < frames; i++) tex.push(def[1] + "_" + i);
+        let v = { emitter_age: 0, emitter_random_1: Math.random(), emitter_random_2: Math.random(), emitter_random_3: Math.random(), emitter_random_4: Math.random() };
+        if (S.vars) Object.keys(S.vars).forEach((k) => { v[k] = mol(S.vars[k], v); });
+        let colors = null;
+        if (S.tint && S.tint.length) colors = S.tint.map((g) => ({ at: Math.max(0, Math.min(1, g[0])), color: argb(g[1]) }));
+        let deaths = [];
+        V.ballFxPlayed++;
+        const one = (age) => {
+            let pv = Object.assign({}, v, { particle_age: 0, particle_random_1: Math.random(), particle_random_2: Math.random(), particle_random_3: Math.random(), particle_random_4: Math.random() });
+            let size = mol(S.size[0], pv);
+            if (!(size > 0.005)) return;
+            let o = (S.offset || [0, 0, 0]).map((x) => mol(x, pv)), r = mol(S.radius, pv), dx = 0, dy = 0, dz = 0;
+            if (S.shape === "sphere" && r > 0) { let u = unit(), k = S.surface ? r : r * Math.cbrt(Math.random()); dx = u[0] * k; dy = u[1] * k; dz = u[2] * k; }
+            let dir;
+            if (S.dir === "outwards" || S.dir === "inwards") { dir = dx || dy || dz ? [dx, dy, dz] : unit(); if (S.dir === "inwards") dir = dir.map((x) => -x); }
+            else dir = (S.dir || [0, 0, 0]).map((x) => mol(x, pv));
+            let len = Math.hypot(dir[0], dir[1], dir[2]) || 1, speed = mol(S.speed, pv) / 20;
+            let life = Math.max(1, Math.round(mol(S.life, pv) * 20)), drag = mol(S.drag, pv), acc = (S.acc || [0, 0, 0]).map((x) => mol(x, pv));
+            let p = at();
+            if (!p) return;
+            let spec = { texture: tex, animate: frames > 1, x: p.x + o[0] + dx, y: p.y + o[1] + dy, z: p.z + o[2] + dz,
+                vx: dir[0] / len * speed, vy: dir[1] / len * speed, vz: dir[2] / len * speed, size: size, life: life,
+                gravity: 0, friction: Math.max(0, 1 - drag / 20), accelY: acc[1] / 400, collide: false, fullbright: true, blend: "translucent" };
+            if (frames > 1 && S.fps > 0) spec.frameTicks = Math.max(1, Math.round(frames / S.fps * 20));
+            if (S.spin !== undefined) { spec.roll = mol(S.spin, pv) * Math.PI / 180; spec.rollSpeed = mol(S.spinRate, pv) * Math.PI / 180 / 20; }
+            if (colors && keys) spec.colors = colors;
+            else if (colors) { spec.color = "#" + argb(colors[0].color).slice(-6); if (argb(colors[colors.length - 1].color).slice(1, 3).toLowerCase() !== "ff") spec.fade = "life"; }
+            if (spr(spec)) deaths.push(age + life);
+        };
+        if (S.count !== undefined) { let n = Math.round(mol(S.count, v)); for (let i = 0; i < n; i++) one(0); }
+        if (S.rate !== undefined) {
+            let rate = mol(S.rate, v), max = Math.max(1, mol(S.max, v)), owed = 0, active = Math.max(1, Math.round(mol(S.active, v) * 20));
+            add({ life: active, step: function (age) {
+                v.emitter_age = age / 20;
+                deaths = deaths.filter((d) => d > age);
+                owed += rate / 20;
+                while (owed >= 1) { owed--; if (deaths.length < max) one(age); }
+            } });
+        }
+        return true;
+    }
+    function ballKey(ball) { return String(ball || "poke_ball").replace(/_/g, ""); }
+    function atEnt(id, f) { return () => { let e = ent(id); return e ? mid(e, f === undefined ? 0.5 : f) : null; }; }
+    function atPoint(p) { return () => p; }
+    const RECENT = {};   // entity id -> when a ball took it (the battle's own caught / broke-free cues then add nothing)
+    /** The beam between a ball (or a hand) and a Pokemon: a red ribbon with a white core growing out, held, pulled back. */
+    function ballBeam(fromAt, toAt, ticks, hold) {
+        let l1 = id(), l2 = id(), out = Math.max(1, Math.round(ticks * 0.25)), back = Math.max(1, Math.round(ticks * 0.25));
+        add({ life: ticks, step: function (age) {
+            let a = fromAt(), b = toAt();
+            if (!a || !b) return;
+            let g = age < out ? (age + 1) / out : age >= ticks - back && !hold ? (ticks - age) / back : 1;
+            let e = lerp(a, b, Math.max(0.05, Math.min(1, g)));
+            try {
+                RPG.world3d.line(l1, { from: [a.x, a.y, a.z], to: [e.x, e.y, e.z], width: 0.14, color: "#FF3030", alpha: 0.85, blend: "additive", ticks: 3 });
+                RPG.world3d.line(l2, { from: [a.x, a.y, a.z], to: [e.x, e.y, e.z], width: 0.05, color: "#FFFFFF", alpha: 0.95, blend: "additive", ticks: 3 });
+            } catch (ex) {}
+        }, end: function () { try { RPG.world3d.remove(l1); RPG.world3d.remove(l2); } catch (ex) {} } });
+    }
+    /** Size and tint of an entity over time: from s0 to s1 in ticks, then held for hold ticks. */
+    function scaleTo(eid, s0, s1, ticks, tint, hold) {
+        const opts = (s, t) => { let o = { scale: s, ticks: t }; if (tint) o.tint = tint; return o; };
+        add({ life: ticks + 1, step: function (age) {
+            let k = Math.min(1, age / Math.max(1, ticks)), s = Math.max(0.01, s0 + (s1 - s0) * k);
+            try { RPG.render.entity(eid, opts(s, 3)); } catch (ex) {}
+        }, end: function () {
+            try { if (hold) RPG.render.entity(eid, opts(Math.max(0.01, s1), hold)); else RPG.render.entity(eid, null); } catch (ex) {}
+        } });
+    }
+    /** "pbeam": the ball stopped in the air and pulls the Pokemon in (Cobblemon beam mode 3). */
+    function captureBeamFx(d) {
+        RECENT[d.e] = RPG.nowMs();
+        ballBeam(atEnt(d.from, 0.5), atEnt(d.e, 0.5), 16, false);
+        // tinted red, shrinking into the ball, then kept at nothing until the server hides it
+        scaleTo(d.e, 1, 0.01, 12, "#FF5050", 40);
+    }
+    /** "pbout": the ball burst open and the Pokemon grows back out of it. */
+    function breakOutFx(d) {
+        RECENT[d.e] = RPG.nowMs();
+        try { RPG.render.entity(d.e, { scale: 0.01, ticks: 3 }); } catch (ex) {}
+        let k = ballKey(d.ball);
+        add({ life: 2, step() {}, end() { ballFx(k + "/casual/sendflash", atEnt(d.from, 0.3)); ballFx(k + "/casual/ballsparks", atEnt(d.from, 0.3)); } });
+        scaleTo(d.e, 0.01, 1, 8, null, 0);
+        if (d.sh) shinyFx(d.e);
+    }
+    /** "pbcaught": the ball clicked shut: Cobblemon's capture sparks and star (the Hisuian set for the ancient balls). */
+    function caughtBallFx(d) {
+        let at = atEnt(d.from, 0.3);
+        add({ life: 1, step() {}, end() {
+            if (d.anc) { ballFx("capture/hisui/hisuispark", at); ballFx("capture/hisui/hisuicapturestar", at); ballFx("capture/hisui/hisuipuff", at); }
+            else { ballFx("capture/capturesparks", at); ballFx("capture/capturestar", at); }
+        } });
+        add({ life: 3, step() {}, end() { ballFx(d.anc ? "capture/hisui/hisuiafterspark" : "capture/afterspark", at); } });
+    }
+    /** A shiny Pokemon out of its ball: Cobblemon's shiny_ring at its shiny_particles (or middle) locator. */
+    function shinyFx(eid) {
+        add({ life: 4, step() {}, end() {
+            let e = ent(eid);
+            if (!e) return;
+            if (bedrock("ragnamon:shiny_ring", { entity: eid, locators: ["shiny_particles", "middle"] })) { V.ballFxBedrock++; return; }
+            let p = mid(e, 0.5);
+            for (let i = 0; i < 8; i++) spr({ texture: TX.glint, x: p.x + rnd(-1, 1) * e.width, y: p.y + rnd(-0.5, 0.8) * e.height, z: p.z + rnd(-1, 1) * e.width,
+                size: 0.3, life: 18, color: "#FFE060", blend: "additive", fullbright: true, fade: 8, collide: false });
+        } });
+    }
+    /** "sendout": hidden while the ball flies (air ticks), then the flash and sparkles and it grows out (Cobblemon beam mode 1). */
+    function sendOutFx(d) {
+        RECENT[d.e] = RPG.nowMs();
+        let air = Math.max(0, d.air || 0), k = ballKey(d.ball), mode = d.battle ? "battle" : "casual";
+        try { RPG.render.entity(d.e, { scale: 0.01, ticks: air + 3 }); } catch (ex) {}
+        add({ life: air + 1, step() {}, end() {
+            let at = atEnt(d.e, 0.4);
+            if (!ballFx(k + "/" + mode + "/sendflash", at)) {
+                let e = ent(d.e);
+                if (e) flash(mid(e, 0.5), "#FFFFFF", 1.5 + e.height * 0.5);
+            }
+            ballFx(k + "/" + mode + "/ballsparks", at);
+            ballFx(k + "/" + mode + "/ballsendsparkle", at);
+            add({ life: 8, step() {}, end() { ballFx(k + "/ballsparkle", atEnt(d.e, 0.4)); } });
+            scaleTo(d.e, 0.01, 1, 8, "#FFFFFF", 0);
+            if (d.sh) shinyFx(d.e);
+        } });
+    }
+    /** "recall": a red beam from the trainer's hand pulls it in, tinted red and shrinking (Cobblemon beam mode 2). */
+    function recallFx(d) {
+        if (d.e !== undefined && d.e !== null && ent(d.e)) {
+            RECENT[d.e] = RPG.nowMs();
+            let to = d.to !== undefined && d.to !== null ? atEnt(d.to, 0.65) : null;
+            if (to) ballBeam(to, atEnt(d.e, 0.5), 12, true);
+            scaleTo(d.e, 1, 0.01, 11, "#FF5050", 6);
+            return;
+        }
+        let p = { x: d.x, y: d.y, z: d.z };
+        flash(p, "#FF5050", 1 + (d.h || 1) * 0.5);
     }
     function faintFx(e) {
         add({ life: 16, step: function () {
@@ -485,9 +653,15 @@
         if (e) rec.c = rec.c ? { x: (rec.c.x * 3 + e.x) / 4, y: Math.min(rec.c.y, e.y), z: (rec.c.z * 3 + e.z) / 4 } : { x: e.x, y: e.y, z: e.z };
     }
 
+    function recent(eid) { let t = RECENT[eid]; return t !== undefined && RPG.nowMs() - t < 15000; }
+    // what Cobblemon draws itself (26_rm_actionfx.js) or leaves undrawn: these stand down while the server plays its
+    // action effects (d.cob) and this computer can draw them
+    const COBBLEMON_DRAWS = { move: 1, hurt: 1, status: 1, boost: 1, unboost: 1, heal: 1, faint: 1, weather: 1, field: 1 };
     RPG.net.on("rm_vfx", (d) => {
         if (!d) return;
-        note(d);
+        if (d.fx === "afx") { if (RMC.afxHandle) RMC.afxHandle(d); return; }
+        if (d.cob && COBBLEMON_DRAWS[d.fx] && RMC.afxActive && RMC.afxActive()) return;
+        if (d.b) note(d);
         try {
             switch (d.fx) {
                 case "move": playMove(d); break;
@@ -498,8 +672,12 @@
                 case "faint": { let e = ent(d.e); if (e) faintFx(e); break; }
                 case "sendout": sendOutFx(d); break;
                 case "recall": recallFx(d); break;
-                case "caught": { let e = ent(d.e); if (e) caughtFx(e); break; }
-                case "breakfree": { let e = ent(d.e); if (e) { flash(mid(e), "#FFFFFF", 1.5); burst(mid(e), TY.normal, 12, 0.3, 0.2, 10); } break; }
+                case "caught": { let e = ent(d.e); if (e && !recent(d.e)) caughtFx(e); break; }
+                case "breakfree": { let e = ent(d.e); if (e && !recent(d.e)) { flash(mid(e), "#FFFFFF", 1.5); burst(mid(e), TY.normal, 12, 0.3, 0.2, 10); } break; }
+                case "pbeam": captureBeamFx(d); break;
+                case "pbout": breakOutFx(d); break;
+                case "pbcaught": caughtBallFx(d); break;
+                case "pbsmoke": ballFx("hisui/ancient_pokeball_smoke", atEnt(d.from, 0.2)); break;
                 case "mega": { let e = ent(d.e); if (e) megaFx(e, null); break; }
                 case "tera": { let e = ent(d.e); if (e) megaFx(e, (TY[d.type] || TY.normal).c[1]); break; }
                 case "weather": if (d.w) V.weather[d.b] = { w: d.w, at: RPG.nowMs() }; else delete V.weather[d.b]; break;
@@ -533,6 +711,8 @@
         });
     });
     RPG.on("unload", () => { try { RPG.world3d.removePrefix("rmvfx_"); } catch (e) {} });
+    /** For tests: the Poke Ball effects drawn by the approximation even where the Bedrock runtime is there (false), or not. */
+    RMC.ballBedrock = (on) => { if (on !== undefined) V.ballBedrock = !!on; return V.ballBedrock; };
     /** For tests: what is playing. */
-    RMC.vfxDebug = () => ({ errors: V.errors, spawned: V.total, fx: V.list.length, spent: V.spent, cap: cap, weather: Object.keys(V.weather).length, fields: Object.keys(V.fields).length, battles: Object.keys(V.battles).length });
+    RMC.vfxDebug = () => ({ ballFx: V.ballFxPlayed, ballFxBedrock: V.ballFxBedrock, errors: V.errors, spawned: V.total, fx: V.list.length, spent: V.spent, cap: cap, weather: Object.keys(V.weather).length, fields: Object.keys(V.fields).length, battles: Object.keys(V.battles).length });
 })();

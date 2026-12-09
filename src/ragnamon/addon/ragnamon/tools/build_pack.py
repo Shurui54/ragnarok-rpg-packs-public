@@ -11,7 +11,11 @@ Everything is Cobblemon's art (CC BY-NC 3.0, see LICENSE and CREDITS.md in the p
   - item model JSON files written for the item textures (models/rpg/item/...);
   - Poke Ball animations and variant files kept out of geo/ (animations/poke_balls, variations/poke_balls);
   - animation keys GeckoLib can't read as a time (a stray "animation_length" in sound_effects) removed, and effect frames given as a list cut to their first effect;
-  - sounds.json reduced to cries, Poke Ball and battle sounds, renamed into the ragnamon namespace.
+  - Poke Ball particle flipbooks (textures/particle/balls) cut into one picture per frame (build_ballfx.py);
+  - sounds.json reduced to cries, Poke Ball, battle, move, impact, status and shiny sounds, renamed into the ragnamon
+    namespace, plus Cobblemon's three battle music events (battle.pvw/pvn/pvp.default), left empty as in Cobblemon;
+  - the move, status and shiny particle effects (bedrock/particles) and their pictures (textures/particle) copied with
+    every "cobblemon:" identifier, sound and picture name renamed to "ragnamon:".
 """
 import json, os, shutil, sys
 from PIL import Image
@@ -178,9 +182,30 @@ for top in ("pc_top", "pc_top_on"):
         merged["display"] = b["display"]
     json.dump(merged, open(os.path.join(A, "models/rpg/block", "rm_pc" + ("_on" if top.endswith("_on") else "") + ".json"), "w"))
 
-# ---- sounds: cries, Poke Balls, battle, PC ----
+# ---- particle effects (Bedrock format, drawn by the engine's RPG.particles.effect) and their pictures ----
+def copy_renamed(src, dst):
+    n = 0
+    for d, _, fs in os.walk(src):
+        for f in fs:
+            if not f.endswith(".json"):
+                continue
+            s = os.path.join(d, f)
+            t = os.path.join(dst, os.path.relpath(s, src))
+            os.makedirs(os.path.dirname(t), exist_ok=True)
+            with open(s, encoding="utf-8") as fh:
+                text = fh.read()
+            with open(t, "w", encoding="utf-8") as fh:
+                fh.write(text.replace("cobblemon:", "ragnamon:"))
+            n += 1
+    return n
+counts["particle effects"] = copy_renamed(os.path.join(RES, "bedrock/particles"), os.path.join(A, "bedrock/particles"))
+counts["particle textures"] = copytree(os.path.join(RES, "textures/particle"), os.path.join(A, "textures/particle"), ".png")
+copytree(os.path.join(RES, "textures/particle"), os.path.join(A, "textures/particle"), ".mcmeta")
+
+# ---- sounds: cries, Poke Balls, battle, PC, moves, impacts, statuses, shiny chimes ----
 src_sounds = json.load(open(os.path.join(RES, "sounds.json")))
-keep_prefix = ("poke_ball.", "battle.", "pc.", "evolution.", "pokedex.", "gui.", "item.", "move.", "pokemon.", "block.healing_machine", "block.pc")
+keep_prefix = ("poke_ball.", "battle.", "pc.", "evolution.", "pokedex.", "gui.", "item.", "move.", "pokemon.", "block.healing_machine", "block.pc",
+               "impact.", "status.", "particle.")
 sounds = {}
 files = set()
 for k, v in src_sounds.items():
@@ -212,9 +237,19 @@ for name in files:
         os.makedirs(os.path.dirname(t), exist_ok=True)
         shutil.copyfile(s, t)
         copied += 1
+# Cobblemon's battle music events, empty as in Cobblemon (it ships no tracks): defined so a resource pack can fill
+# them (a pack's sounds.json adds its entries to these) and the client knows them before any pack does
+for k in ("battle.pvw.default", "battle.pvn.default", "battle.pvp.default"):
+    sounds.setdefault(k, {"sounds": []})
 json.dump(sounds, open(os.path.join(A, "sounds.json"), "w"), indent=1)
 counts["sound events"] = len(sounds)
 counts["sound files"] = copied
+
+# ---- Poke Ball particle effects (build_ballfx.py): Cobblemon's flipbooks cut into frames under textures/particle/balls,
+# their settings written for the addon's client effects (client/scripts/26_rm_ballfx.js) ----
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_ballfx
+counts["ball effects"], counts["ball effect frames"] = build_ballfx.build(cob, out, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 # ---- RagnaMon's own art (asset-packs-src/ragnamonpack, drawn by ragnamon_art.py) over the top, and the pack's metadata ----
 OWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "asset-packs-src", "ragnamonpack")

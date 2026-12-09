@@ -114,6 +114,24 @@ function poseClip(poser, types, battle) {
     }
     return null;
 }
+/** A poser's extra named battle animations (Cobblemon's action effects ask for them by name: "volttackle"). */
+function posedMoves(poser) {
+    const out = {};
+    for (const [name, expr] of Object.entries((poser && poser.animations) || {})) {
+        if (["cry", "recoil", "faint", "physical", "special", "status"].includes(name)) continue;
+        const r = bedrockRef(expr);
+        if (r && animNames[r.group] && animNames[r.group].has(r.clip)) out[name] = "animation." + r.group + "." + r.clip;
+    }
+    return Object.keys(out).length ? out : undefined;
+}
+/** The top-level bones of a geo file: what Cobblemon's generic move animations move as "root_part". */
+function geoRoots(rel) {
+    try {
+        const g = (readJson(path.join(ASSETS, "bedrock/pokemon/models", rel))["minecraft:geometry"] || [])[0] || {};
+        const out = (g.bones || []).filter((b) => !b.parent && b.name).map((b) => b.name);
+        return out.length ? out : undefined;
+    } catch (e) { return undefined; }
+}
 function texPath(t) {
     if (t && typeof t === "object") t = (t.frames || [])[0];
     if (!t) return null;
@@ -169,6 +187,10 @@ function modelFor(sp) {
         hurt: group && has(group, "recoil") ? "animation." + group + ".recoil" : undefined,
         attack: group && has(group, "physical") ? "animation." + group + ".physical" : undefined,
         special: group && has(group, "special") ? "animation." + group + ".special" : undefined,
+        // for the battle action effects (tools/gen_action_effects.py writes the same three fields)
+        status: group && has(group, "status") ? "animation." + group + ".status" : undefined,
+        mv: posedMoves(poser),
+        root: geoRoots(geo),
         portrait: poser ? [poser.portraitScale || 1, ...(poser.portraitTranslation || [0, 0, 0])] : undefined,
         bb: geoBounds(geo) || undefined
     };
@@ -449,6 +471,10 @@ function formModel(sp, aspects) {
         hurt: group && has(group, "recoil") ? "animation." + group + ".recoil" : undefined,
         attack: group && has(group, "physical") ? "animation." + group + ".physical" : undefined,
         special: group && has(group, "special") ? "animation." + group + ".special" : undefined,
+        // for the battle action effects (tools/gen_action_effects.py writes the same three fields)
+        status: group && has(group, "status") ? "animation." + group + ".status" : undefined,
+        mv: posedMoves(poser),
+        root: geoRoots(geo),
         portrait: poser ? [poser.portraitScale || 1, ...(poser.portraitTranslation || [0, 0, 0])] : undefined,
         bb: geoBounds(geoFiles[geoName]) || undefined };
     for (const k of Object.keys(m)) if (m[k] === undefined) delete m[k];

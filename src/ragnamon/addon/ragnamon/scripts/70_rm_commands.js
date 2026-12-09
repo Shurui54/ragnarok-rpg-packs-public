@@ -11,6 +11,7 @@
 //  /poketrade <player> <slot 1-6>     offer a party Pokemon; the trade happens when both offered
 //  /pokedex                           open your Pokedex
 //  /spectatebattle <player>           watch a player's battle (again to stop)
+//  /pokecamera on|off                 the battle camera for you (when the server's battle.camera is on)
 //  Admin (ragnamon.admin), with Cobblemon's names and aliases and its property strings
 //  ("pikachu level=25 shiny alolan gender=female nature=modest"):
 //  /pokegive|givepokemon <properties>, /pokegiveother|givepokemonother <player> <properties>,
@@ -27,6 +28,17 @@
 
     C.register("pokestarter", { root: true, permission: "ragnamon.use", description: "Pick your starter Pokemon",
         run(p) { if (p) RM.starter.open(p); } });
+
+    C.register("pokecamera", { root: true, permission: "ragnamon.use", description: "The battle camera for you: /pokecamera on|off",
+        suggest(p, args) { return args.length <= 1 ? ["on", "off"] : []; },
+        run(p, args) {
+            if (!p) return;
+            let a = String(args[0] || "").toLowerCase();
+            if (a === "on" || a === "off") p.setVar("rm.camera", a === "on");
+            let mine = p.getVar("rm.camera", true) !== false;
+            if (!RM.cfg("battle.camera", false)) RM.msg(p, "&7The battle camera is off on this server (battle.camera), as in Cobblemon.");
+            else RM.msg(p, "&7Battle camera: " + (mine ? "&aon" : "&coff") + "&7 (/pokecamera on|off)");
+        } });
 
     C.register("pokebattle", { root: true, permission: "ragnamon.use", description: "Challenge a player: /pokebattle <player> [singles|doubles|triples|multi], accept, deny, team <player>|accept|leave",
         suggest(p, args) { return args.length <= 1 ? ["accept", "deny", "team"].concat(players()) : args.length === 2 ? (args[0] === "team" ? ["accept", "leave"].concat(players()) : ["singles", "doubles", "triples", "multi"]) : []; },

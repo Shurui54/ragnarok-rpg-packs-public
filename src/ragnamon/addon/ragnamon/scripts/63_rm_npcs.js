@@ -10,6 +10,8 @@
 //    presets         NPC presets ("presets") merged in first; the class's own fields win
 //    interaction     {type: "dialogue", dialogue: id} | {type: "none"}
 //    battleConfiguration {canChallenge}
+//    battleTheme     a sound event the player hears while battling this NPC (Cobblemon's field), e.g.
+//                    "ragnamon:battle.pvn.gym_leader" from a resource pack; unset: battle.music.npc
 //    party           {type: "simple", pokemon: [property strings]}
 //                    {type: "pool", minPokemon, maxPokemon, isStatic, useFixedRandom,
 //                     pool: [{pokemon, weight, selectableTimes, npcLevels "1-8", level, levelVariation}]}
@@ -213,7 +215,7 @@ RM.npcs = {};
         d.last = d.last || {}; d.last[p.uuid] = RPG.world.gameTime(e.dimension); N.save(e, d);
         e.lookAt(p.x, p.y + 1.6, p.z);
         let B = RM.battle.startNpc(p, { npc: e, name: N.name(e), team: team, format: FORMAT[String(format || "single").toLowerCase()] || "singles",
-            ai: (c.skill === undefined ? 5 : c.skill) <= 1 ? "random" : "smart", keepState: !c.autoHealParty && !!d.party,
+            ai: (c.skill === undefined ? 5 : c.skill) <= 1 ? "random" : "smart", keepState: !c.autoHealParty && !!d.party, battleTheme: c.battleTheme,
             onEnd: (b, winner) => N.afterBattle(e.uuid, p.uuid, b, winner) });
         if (B) RM.fire("npcBattle", p, e, B);
         return B;

@@ -58,20 +58,37 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
         def.name = def.name || it.n;
         def.model = def.model || it.m;
         def.tab = "RagnaMon";
+        // Cobblemon's items act the moment they are used (medicine and stones open the party, balls fly): none is food,
+        // so none is held up to the mouth first (a consumable's default use time would play the eat animation)
+        if (def.useTime === undefined && !def.food) def.useTime = 0;
         if (it.tip && !def.lore) def.lore = "&7" + it.tip;
         let ref = def._throw ? RPG.items.throwable("rm_" + id, def, def._throw) : RPG.items.define("rm_" + id, def);
         delete def._throw;
         RM.ITEM_IDS[id] = "ragnarok_rpg:" + (RPG.items.id("rm_" + id) || ref);
     }
 
+    // Cobblemon's food items among them (CobblemonItems foodItem / MedicinalLeekItem): eaten by the player with the eat
+    // animation (the leek fast, like a dried kelp); used on a Pokemon by right-clicking it
+    I.FOOD = { whipped_dream: { nutrition: 8, saturation: 0.3 }, sweet_apple: { nutrition: 4, saturation: 0.3 }, tart_apple: { nutrition: 4, saturation: 0.3 },
+        syrupy_apple: { nutrition: 4, saturation: 0.3 }, medicinal_leek: { nutrition: 1, saturation: 0.2, fast: true } };
+    ["strawberry", "love", "berry", "clover", "flower", "star", "ribbon"].forEach((k) => { I.FOOD[k + "_sweet"] = { nutrition: 6, saturation: 0.125 }; });
+
     Object.keys(RM.ITEMS).forEach((id) => {
         let it = RM.ITEMS[id];
         if (it.c === "ball") {
-            let ball = RM.BALLS[id] || {};
-            define(id, { type: "consumable", maxStack: 64, _throw: {
-                speed: 1.5 * (ball.power || 1), gravity: 0.03 * (ball.power && ball.power > 1 ? 0.5 : 1), damage: 0, sound: "ragnamon:poke_ball.throw",
-                onHit: (owner, target, x, y, z, proj) => { RM.capture.onBallHit(owner, target, id, x, y, z, proj); }
-            } });
+            let ball = RM.BALLS[id] || {}, look = RM.BALL_LOOK(id);
+            // Cobblemon's PokeBallItem: thrown at its throwPower (1.25 blocks a tick, the ancient heavy and feather balls
+            // 0.75 and 2.5) with a throwable's gravity and no sound of its own; drawn as its 3D model in hands, on the
+            // ground and on heads, flat in the inventory and item frames, and in flight the model spinning with its
+            // "throw" animation (EmptyPokeBallEntity, 0.7 of the model's size)
+            let geoShot = RPG.platform && RPG.platform.has && RPG.platform.has("projectileGeo");
+            define(id, { type: "consumable", maxStack: 64,
+                geo: { model: look.model, texture: look.texture, animation: look.animation, flat: ["gui", "fixed"], display: RM.BALL_ITEM_DISPLAY },
+                _throw: Object.assign({
+                    speed: ball.power || 1.25, gravity: 0.03, damage: 0, size: 0.4, sound: "none",
+                    onHit: (owner, target, x, y, z, proj) => { RM.capture.onBallHit(owner, target, id, x, y, z, proj); }
+                }, geoShot ? { shape: "geo", geo: { model: look.model, texture: look.texture, animation: look.animation, idle: look.throwClip, scale: 0.7 } } : {})
+            });
         } else if (it.c === "key") {
             // key items (07_rm_gimmicks.js): right-click registers it; carrying it works too
             define(id, { type: "consumable", maxStack: 1, consume: false, onUse: (p) => { RM.gimmicks.use(p, id); return false; } });
@@ -82,6 +99,7 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
             let usable = !!fx || it.c === "evolution" || it.c === "held" || it.c === "berry";
             let def = { type: it.c === "held" ? "accessory" : "consumable", maxStack: it.c === "held" ? 1 : 64, consume: false,
                 onUse: usable ? (p) => { I.openPicker(p, id); return false; } : undefined };
+            if (I.FOOD[id]) { def.food = I.FOOD[id]; delete def.onUse; }
             // berries plant on farmland (57_rm_berries.js); anywhere else they are used as usual
             if (it.c === "berry") def.onUseOnBlock = (p, x, y, z, face) => (RM.berries && RM.berries.DATA[id] ? RM.berries.plant(p, id, x, y, z, face) : false);
             define(id, def);
@@ -98,20 +116,42 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
     };
     RPG.net.on("rm_pick", (p, d) => {
         if (!d || !d.item || !d.u) return;
-        let id = String(d.item);
-        if (p.countItem("rm_" + id) < 1 && p.getGameMode() !== "creative") { RM.msg(p, "&cYou don't have that item any more."); return; }
-        let found = RM.store.find(p, String(d.u));
-        if (!found || found.where !== "party") return;
+        I.useOn(p, String(d.u), String(d.item), d.move === undefined ? -1 : d.move | 0);
+    });
+    /** Whether a held item is one RagnaMon uses on a Pokemon (medicine, stones, candies, mints, berries, held items...). */
+    I.usableOnPokemon = function (id) {
+        let it = RM.ITEMS[id];
+        return !!it && (!!I.EFFECTS[id] || it.c === "evolution" || it.c === "held" || it.c === "berry");
+    };
+    /**
+     * Cobblemon's interaction: right-clicking your own sent-out Pokemon with a usable item uses it on that Pokemon (an
+     * item that needs a move chosen opens the picker for it). Returns true when the click was taken.
+     */
+    I.useOnEntity = function (p, e) {
+        let id = I.idOf(p.getHeldItem());
+        if (!id || !I.usableOnPokemon(id) || e.hasTag("rm_battle")) return false;
+        let u = e.getVar("rm.u", null);
+        if (!u) return false;
+        if (I.EFFECTS[id] && (I.EFFECTS[id].one || I.EFFECTS[id].ppup)) { I.openPicker(p, id); return true; }
+        I.useOn(p, u, id, -1);
+        return true;
+    };
+    /** Uses item id on party Pokemon u; nothing is taken when it has no effect or the Pokemon or item is gone. */
+    I.useOn = function (p, u, id, move) {
+        if (p.countItem("rm_" + id) < 1 && p.getGameMode() !== "creative") { RM.msg(p, "&cYou don't have that item any more."); return false; }
+        let found = RM.store.find(p, u);
+        if (!found || found.where !== "party") return false;
         let mon = found.mon;
-        let r = I.apply(p, mon, id, d.move === undefined ? -1 : d.move | 0, null);
-        if (!r.ok) { RM.msg(p, "&c" + (r.msg || "It won't have any effect.")); return; }
+        let r = I.apply(p, mon, id, move, null);
+        if (!r.ok) { RM.msg(p, "&c" + (r.msg || "It won't have any effect.")); return false; }
         if (r.consume !== false && p.getGameMode() !== "creative") p.takeItem("rm_" + id, 1);
         if (!r.evolved) RM.store.save(p, mon);
         if (r.msg) RM.msg(p, r.msg);
         p.playSound("ragnamon:item.use", 0.6, 1);
         RM.store.dirty(p);
         if (RM.out) RM.out.refresh(p, mon);
-    });
+        return true;
+    };
 
     /**
      * Applies an item to a Pokemon (outside battle, or from the battle Bag when bp is given). Returns
@@ -123,6 +163,8 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
             let evo = RM.evo ? RM.evo.byItem(p, mon, id) : null;
             if (evo) { RM.evo.evolve(p, mon, evo); return { ok: true, evolved: true, consume: true, msg: "" }; }
             if (bp) return { ok: false };
+            // Cobblemon: an item some Pokemon evolve by using (a stone, a sweet, an apple) does nothing to any other
+            if (I.useEvolutionItems()[id]) return { ok: false };
             return I.give(p, mon, id);
         }
         if (!fx) return bp ? { ok: false } : I.give(p, mon, id);
@@ -186,6 +228,19 @@ RM.ITEM_IDS = {};   // cobblemon id -> full registry id ("ragnarok_rpg:item_0123
     };
 
     /** Gives a Pokemon an item to hold (the one it held comes back). */
+    /** Items that evolve a Pokemon when used on it (any species' or form's "item" evolution), as a set. */
+    I.useEvolutionItems = function () {
+        if (I._useEvo) return I._useEvo;
+        let set = {};
+        const scan = (list) => (list || []).forEach((e) => { if (e && e.k === "item" && e.item) set[e.item] = true; });
+        Object.keys(RM.SPECIES || {}).forEach((k) => {
+            let sp = RM.SPECIES[k];
+            if (!sp) return;
+            scan(sp.evo);
+            Object.keys(sp.fo || {}).forEach((f) => scan(sp.fo[f] && sp.fo[f].evo));
+        });
+        return (I._useEvo = set);
+    };
     I.give = function (p, mon, id) {
         let old = mon.held;
         if (old === id) return { ok: false, msg: RM.mon.name(mon) + " is already holding that." };

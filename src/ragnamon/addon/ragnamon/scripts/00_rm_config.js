@@ -15,7 +15,7 @@
 // =====================================================================================
 
 var RM = typeof RM !== "undefined" && RM ? RM : {};
-RM.VERSION = "0.3.0";
+RM.VERSION = "0.3.3";
 
 RM.CFG = RPG.config.define("ragnamon", {
     prefix: { default: "&b[&fRagnaMon&b] &r", comment: "Put before this addon's chat messages" },
@@ -72,7 +72,16 @@ RM.CFG = RPG.config.define("ragnamon", {
         playerDamagePokemon: { default: true, comment: "Players can hurt wild Pokemon by hitting them (outside battles)" },
         maxSpectateDistance: { default: 64, min: 4, max: 512, comment: "Furthest a player can be from a battle to watch it (/spectatebattle)" },
         dynamax: { default: false, comment: "Singles and doubles battles run on the simulator's Gen 8 rules, the only ones with Dynamax (and without Terastallization)" },
-        moveEffects: { default: true, comment: "Move visuals in battles (projectiles, beams, impacts, weather and terrain); players can also turn them down on their own computer" }
+        moveEffects: { default: true, comment: "Move visuals in battles (projectiles, beams, impacts, weather and terrain); players can also turn them down on their own computer" },
+        actionEffects: { default: true, comment: "Battles play Cobblemon's action effects: each move's, status's and stat change's own timeline of animations, Bedrock particles and sounds, and the battle waits for them as Cobblemon's does (false: the simple visuals and RagnaMon's shorter pacing)" },
+        camera: { default: false, comment: "Battle camera: the view frames the attacker and its target while a move plays. Off by default, as Cobblemon has no battle camera; each player can also turn it off for themselves (/ragnamon camera off)" },
+        music: {
+            enabled: { default: true, comment: "Battle music: each player's client plays the battle's sound event while the battle runs, and the game's own music stays quiet (RagnaMon ships no tracks: a resource pack fills the events)" },
+            volume: { default: 1, min: 0, max: 1, comment: "Volume of the battle music (the players' Music slider applies on top)" },
+            wild: { default: "ragnamon:battle.pvw.default", comment: "Sound event played in battles against wild Pokemon" },
+            npc: { default: "ragnamon:battle.pvn.default", comment: "Sound event played in battles against NPC trainers (an NPC class's battleTheme wins)" },
+            pvp: { default: "ragnamon:battle.pvp.default", comment: "Sound event played in battles against other players (the opponent's own battle theme wins)" }
+        }
     },
     healing: {
         healPercent: { default: 0.05, min: 0, max: 1, comment: "Share of max HP party Pokemon recover every healTimer seconds while out of battle (0: off)" },

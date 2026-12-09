@@ -4,13 +4,13 @@
     {
       "id": "dragon_block_ragnarok",
       "name": "Dragon Block Ragnarok",
-      "version": "5.0.5",
+      "version": "5.0.6",
       "description": "An anime martial-arts RPG: races, forms, ki techniques, flight, Dragon Balls, sagas, masters and bosses. GPL-3.0.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later",
-      "file": "addons/dragon_block_ragnarok-5.0.5.zip",
-      "size": 27114971,
-      "sha256": "d580dc18740aeaa3d320e1b4c91dca119ba06f67b4c35ca9e6ab3ca0332506f9",
+      "file": "addons/dragon_block_ragnarok-5.0.6.zip",
+      "size": 27116873,
+      "sha256": "1caeb75ae35a534a3f2741b6ba547f53348d682689e5408b2361c292c65c109b",
       "requires": [
         "dungeon_maker"
       ],
@@ -300,13 +300,13 @@
     {
       "id": "ragnamon",
       "name": "RagnaMon",
-      "version": "0.3.1",
+      "version": "0.3.3",
       "description": "Pokemon for the Ragnarok Modding Toolkit, ported from Cobblemon: 905 species with Cobblemon's models and animations, wild spawning by biome, Poke Balls and catching, party and PC, Showdown battles (singles, doubles, triples and 2v2 multi battles) with move visuals, Mega Evolution, Terastallization, Z-Moves and Dynamax against wild Pokemon, players and NPC trainers, Cobblemon's NPCs and dialogues, regional forms, evolution, apricorn trees, berry plants, pastures, breeding and eggs, riding, fossils, the Pokedex with regional dexes and scanner, items and medicine, Healing Machines and starters. Needs the ragnamonpack art pack (downloaded automatically). Code MPL-2.0, art CC BY-NC 3.0.",
       "author": "Ragnarok Studios",
       "license": "MPL-2.0 (scripts); Cobblemon art in ragnamonpack is CC BY-NC 3.0",
-      "file": "addons/ragnamon-0.3.1.zip",
-      "size": 1058243,
-      "sha256": "93de07c584d55e0dd7b8bcbab814ad7b1a4c4f78278caa9ba90416e6094744f7",
+      "file": "addons/ragnamon-0.3.3.zip",
+      "size": 1109693,
+      "sha256": "b96f0662451e0df1ced869f4536f263fe1672603a700cf3c114d62273d92416c",
       "tags": [
         "pokemon",
         "cobblemon",
@@ -332,6 +332,26 @@
       "apiLevel": 5,
       "icon": "icons/ragnaraxiom.png",
       "iconSha256": "81ad3c8a679d263d19d6de271365b13e05e69ba850fc5de88fe27244cf9b1091"
+    },
+    {
+      "id": "swing_through_grass",
+      "name": "Swing Through Grass",
+      "version": "1.0.0",
+      "description": "Hit the mob standing in the tall grass instead of the grass: attacks pass through grass, ferns, flowers, saplings, crops and other plants and decorations you can walk through, and land on the creature behind them, in reach and in sight (walls, glass and the ground still stop them). With nothing behind, the plant breaks as usual. The crosshair moves to the creature, right clicks keep the plant. Works in single player and on servers, with nothing to install on the server's side beyond the addon. Settings: /rpg config swing_through_grass (on or off, extra and excluded blocks and tags, right clicks too). Needs engine 0.50.2 or later to do anything; on older engines it stays idle.",
+      "author": "Ragnarok Studios",
+      "license": "Proprietary (see LICENSE)",
+      "file": "addons/swing_through_grass-1.0.0.zip",
+      "size": 7163,
+      "sha256": "db7e782572e26a12ef5beeabed270f17f611cc3d6f864ab6b78f125bd284eef7",
+      "tags": [
+        "combat",
+        "quality of life",
+        "client"
+      ],
+      "engine": ">=0.30.0",
+      "apiLevel": 1,
+      "icon": "icons/swing_through_grass.png",
+      "iconSha256": "9df58995a6fc5c078469af78cb0be533d09c222814dd67df9e59f2f80bfd2215"
     }
   ],
   "assets": [
@@ -403,13 +423,13 @@
     {
       "id": "ragnamonpack",
       "name": "RagnaMon art",
-      "version": "1.1.1",
+      "version": "1.1.3",
       "description": "Cobblemon's Pokemon models, animations, textures and cries, plus its items, GUI and block art, used by RagnaMon. CC BY-NC 3.0, credits in CREDITS.md.",
       "parts": [
         {
-          "file": "assets/ragnamonpack-1.1.1.zip",
-          "size": 49378253,
-          "sha256": "38898a9e4a55a795c6ce64e944628923393eefa6f3630c83008b8da91107a269"
+          "file": "assets/ragnamonpack-1.1.3.zip",
+          "size": 58704584,
+          "sha256": "74af9599ac7bfc4103e41eced28bd272341df33dea9ca8db3a359c3e8cadd5ab"
         }
       ],
       "icon": "icons/ragnamonpack.png",

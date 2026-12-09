@@ -72,3 +72,36 @@ RM.BALLS = (function () {
     B.ancient_origin_ball = { guaranteed: true };
     return B;
 })();
+
+/**
+ * How a ball looks and sounds, as Cobblemon draws it (its bedrock/poke_balls variations and posers): the shared Poke
+ * Ball model and animations (the ancient balls have their own, the Beast Ball throws with its own spin), the ball's
+ * texture, and whether its sounds are the ancient ones. Cobblemon's 3D item model (<ball>_model.json) is the same
+ * geometry, so the held ball is drawn with this model too, with Cobblemon's hand transforms (ITEM_DISPLAY).
+ */
+RM.BALL_LOOK = function (id) {
+    let ancient = /^ancient_/.test(id), kind = ancient ? "ancient_poke_ball" : "poke_ball";
+    return {
+        model: "ragnamon:geo/poke_balls/models/" + kind + ".geo.json",
+        texture: "ragnamon:textures/item/poke_balls/models/" + id + ".png",
+        animation: "ragnamon:animations/poke_balls/" + kind + ".animation.json",
+        anim: (clip) => "animation." + kind + "." + clip,
+        throwClip: "animation." + kind + "." + (id === "beast_ball" ? "throw_beast" : "throw"),
+        ancient: ancient,
+        // Cobblemon's particle folder for the ball ("pokeball", "greatball", "ancientpokeball")
+        fx: id.replace(/_/g, "")
+    };
+};
+/**
+ * Cobblemon's poke_ball_model.json display transforms (2D in the inventory and item frames, 3D in hands, on the
+ * ground and on heads, as its ItemRendererMixin does), moved for a GeckoLib model whose origin is the item's centre
+ * instead of the model's corner (translation - 16 x rotation(scale x (0.5, 0.51, 0.5))).
+ */
+RM.BALL_ITEM_DISPLAY = {
+    thirdperson_righthand: { rotation: [0, 37, 0], translation: [0.398, -3.08, -1.037], scale: [0.5, 0.5, 0.5] },
+    thirdperson_lefthand: { rotation: [0, 37, 0], translation: [-5.852, -3.08, 3.713], scale: [0.5, 0.5, 0.5] },
+    firstperson_righthand: { rotation: [0, 124, 0], translation: [13.841, -8.16, -11.394] },
+    firstperson_lefthand: { rotation: [0, 124, 0], translation: [22.841, -8.16, 1.856] },
+    ground: { translation: [-0.3, -1.896, -0.3], scale: [0.6, 0.6, 0.6] },
+    head: { translation: [0.1, -7.188, 0.1], scale: [1.8, 1.8, 1.8] }
+};

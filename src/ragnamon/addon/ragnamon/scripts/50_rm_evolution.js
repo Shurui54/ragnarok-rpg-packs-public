@@ -96,10 +96,41 @@ RM.evo = {};
     };
 
     /** Evolves a Pokemon (saved by the caller unless it's in the party, which this saves). */
+    const EVOLVING = {};
     E.evolve = function (p, mon, evo) {
         let from = RM.speciesOf(mon), newFm = E.resultForm(mon, evo), to = RM.speciesOf(evo.to, newFm);
-        if (!to) return false;
+        if (!to || EVOLVING[mon.u]) return false;
         if (RM.fire("evolve", p, mon, evo.to) === false) return false;
+        let e = RM.out ? RM.out.entityOf(p) : null;
+        if (e && RM.out.uidOf(p) === mon.u && RM.afx && RM.afx.ready) {
+            // Cobblemon's evolution on a sent-out Pokemon (Evolution.forceEvolve): it holds still; after 1 s the generic
+            // "evolution" animation plays (12 s: the spin, its particles and the evolution sound); the species changes at
+            // 11.2 s and the new one cries at 12 s
+            EVOLVING[mon.u] = true;
+            try { e.setAI(false); } catch (ex) {}
+            RPG.schedule(20, () => { if (e.isAlive()) RM.afx.genericAnim(e, "evolution.evolution", from.m, 128); });
+            RPG.schedule(224, () => {
+                let f = RM.store.find(p, mon.u);
+                if (!f || !RM.online(p.uuid)) { delete EVOLVING[mon.u]; if (e.isAlive()) try { e.setAI(true); } catch (ex) {} return; }
+                commit(p, f.mon, evo, true);
+            });
+            RPG.schedule(240, () => {
+                delete EVOLVING[mon.u];
+                let f = RM.store.find(p, mon.u), e2 = RM.out ? RM.out.entityOf(p) : null;
+                if (f && e2 && RM.out.uidOf(p) === mon.u && RM.world && RM.world.cry) RM.world.cry(e2, f.mon);
+                if (f) finished(p, f.mon);
+            });
+            return true;
+        }
+        return commit(p, mon, evo, false);
+    };
+    function finished(p, mon) {
+        if (mon.plearn && mon.plearn.length) RM.msg(p, "&e" + RM.mon.name(mon) + " wants to learn a new move. &7Open its summary to choose.");
+    }
+    /** The evolution itself (species, form, ability, HP, moves, Shedinja), with its message. */
+    function commit(p, mon, evo, cinematic) {
+        let from = RM.speciesOf(mon), newFm = E.resultForm(mon, evo), to = RM.speciesOf(evo.to, newFm);
+        if (!to) return false;
         let oldName = RM.mon.name(mon), oldMax = RM.mon.maxHp(mon);
         let abIdx = from.ab.filter((a) => a.indexOf(":") < 0).indexOf(mon.ab), wasHidden = from.ab.indexOf("h:" + mon.ab) >= 0;
         mon.sp = evo.to;
@@ -122,17 +153,18 @@ RM.evo = {};
             RM.store.add(p, sh); RM.store.catch(p, "shedinja");
         }
         RM.msg(p, "&aCongratulations! Your " + oldName + " evolved into " + to.n + "!");
-        p.playSound("ragnamon:evolution.full", 0.9, 1);
+        // without the animation (the Pokemon is not out), Cobblemon plays the evolution UI sound to the owner
+        if (!cinematic) p.playSound("ragnamon:" + (RM.afx && RM.afx.ready ? "evolution.ui" : "evolution.full"), 0.9, 1);
         p.toast({ title: "&a" + oldName + " evolved!", text: "into " + to.n, ticks: 80, style: "challenge" });
         let e = RM.out ? RM.out.entityOf(p) : null;
         if (e && RM.out.uidOf(p) === mon.u) {
-            RPG.world.particle(e.dimension, "minecraft:end_rod", e.x, e.y + e.height / 2, e.z, 40, Math.max(0.5, e.width), 0.08);
+            if (!cinematic) RPG.world.particle(e.dimension, "minecraft:end_rod", e.x, e.y + e.height / 2, e.z, 40, Math.max(0.5, e.width), 0.08);
             RM.out.refresh(p, mon);
         }
-        if (mon.plearn && mon.plearn.length) RM.msg(p, "&e" + RM.mon.name(mon) + " wants to learn a new move. &7Open its summary to choose.");
+        if (!cinematic) finished(p, mon);
         RM.store.dirty(p);
         return true;
-    };
+    }
 
     RPG.net.on("rm_evolve", (p, d) => {
         if (!d || !d.u || RM.battle.of(p)) return;

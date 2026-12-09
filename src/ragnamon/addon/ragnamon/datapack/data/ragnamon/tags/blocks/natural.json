@@ -142,6 +142,10 @@
       "required": false
     },
     {
+      "id": "#forge:ores",
+      "required": false
+    },
+    {
       "id": "#c:sands",
       "required": false
     },
