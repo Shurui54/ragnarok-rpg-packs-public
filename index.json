@@ -356,13 +356,13 @@
     {
       "id": "jumpcraft",
       "name": "JumpCraft",
-      "version": "0.1.0",
-      "description": "An early build of an anime crossover fighting RPG: three fighting types, 26 techniques, 12 transformations, nine fighters to learn from, combos, quests, raids and rifts. Made to be added to: new moves, forms, types and fighters are one data entry each. Scripts GPL-3.0, art credits in NOTICE.md.",
+      "version": "0.2.0",
+      "description": "An early build of an anime crossover fighting RPG: three fighting types, dozens of techniques, 12 transformations, 24 fighters, the Umbras base with shops and an arena, vehicles, combos, quests, raids and rifts. Made to be added to: new moves, forms, types, fighters and vehicles are one data entry each. Scripts GPL-3.0, art credits in NOTICE.md.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later (fighter art excepted, see NOTICE.md)",
-      "file": "addons/jumpcraft-0.1.0.zip",
-      "size": 3383198,
-      "sha256": "c7c31b34bd72e4c5cfcaf375fe852f237be0e81bda61869b7162149feffb5ffd",
+      "file": "addons/jumpcraft-0.2.0.zip",
+      "size": 4554452,
+      "sha256": "286dbd41c2d88768c4f6ab0e337ef39231ba12e31536483410c67f94e81e8c7e",
       "tags": [
         "anime",
         "combat",
