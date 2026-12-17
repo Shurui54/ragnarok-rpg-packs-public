@@ -30,6 +30,8 @@ Licences:
   CC-BY and are credited there too.
 - `addons/ragnamon-*.zip`: RagnaMon, a port of Cobblemon. Its scripts are MPL-2.0 (the zip carries `LICENSE` and
   `NOTICE.md`); its source and build tools are in `src/ragnamon/`.
+- `addons/jumpcraft-*.zip`: JumpCraft, a modified version of Dragon Block Ragnarok. Its scripts are GPL-3.0-or-later; the fighters and
+  their gear adapt other owners' characters and are not covered by that licence (see the zip's `NOTICE.md`).
 - `assets/ragnamonpack-*`: Cobblemon's art, CC BY-NC 3.0 (non-commercial), with `LICENSE` and `CREDITS.md` inside the pack.
 - Anything else here with no licence of its own: GPL-3.0-or-later (see `LICENSE`).
 
