@@ -352,26 +352,6 @@
       "apiLevel": 1,
       "icon": "icons/swing_through_grass.png",
       "iconSha256": "9df58995a6fc5c078469af78cb0be533d09c222814dd67df9e59f2f80bfd2215"
-    },
-    {
-      "id": "jumpcraft",
-      "name": "JumpCraft",
-      "version": "0.2.0",
-      "description": "An early build of an anime crossover fighting RPG: three fighting types, dozens of techniques, 12 transformations, 24 fighters, the Umbras base with shops and an arena, vehicles, combos, quests, raids and rifts. Made to be added to: new moves, forms, types, fighters and vehicles are one data entry each. Scripts GPL-3.0, art credits in NOTICE.md.",
-      "author": "Ragnarok Studios",
-      "license": "GPL-3.0-or-later (fighter art excepted, see NOTICE.md)",
-      "file": "addons/jumpcraft-0.2.0.zip",
-      "size": 4554452,
-      "sha256": "286dbd41c2d88768c4f6ab0e337ef39231ba12e31536483410c67f94e81e8c7e",
-      "tags": [
-        "anime",
-        "combat",
-        "rpg"
-      ],
-      "apiLevel": 5,
-      "engine": ">=0.50.4",
-      "icon": "icons/jumpcraft.png",
-      "iconSha256": "cb7e8ac62209c797b2c9a6fa1e01072f835b0267acba508c44b558ee36b08c93"
     }
   ],
   "assets": [
