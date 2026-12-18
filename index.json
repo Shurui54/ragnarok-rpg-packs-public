@@ -175,13 +175,13 @@
     {
       "id": "minimap",
       "name": "Minimap",
-      "version": "2.4.1",
+      "version": "2.5.0",
       "description": "Minimap and world map that remember explored land, with a mob, animal and player radar and waypoints. M world map, Y show/hide, = and - zoom, N new waypoint, comma waypoint list. Right-click the world map for a menu: create, edit, delete, hide and teleport to waypoints. Waypoint markers in the world, chunk borders on both maps. Shows the server's shared map too when the server shares one.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/minimap-2.4.1.zip",
-      "size": 12417,
-      "sha256": "aac0429154ae64b128b890c458b251edb1e556ebf378cf3bd550c8543ffacaa3",
+      "file": "addons/minimap-2.5.0.zip",
+      "size": 13344,
+      "sha256": "8d06c9de22ed88bf153c245217614df333d9fc6fa7bdcd235020c9316fae1f59",
       "icon": "icons/minimap.png",
       "iconSha256": "aa75cf6a6b641d36eb4d454294b820c3bb3f085cdaf37311ed6e79ffe5ab2bca",
       "apiLevel": 1
