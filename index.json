@@ -35,13 +35,13 @@
     {
       "id": "ragnarok_industry",
       "name": "Ragnarok Industry",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Power and automation: solar, combustion, gas and lava heat generators, energy cells, cables, fluid pipes, connected tanks, ender tanks, pumps, a refinery and a fast quarry. Ragnarok Energy (RE) works with other mods' energy cables and machines, 1:1.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/ragnarok_industry-1.0.3.zip",
-      "size": 138999,
-      "sha256": "164bb2d6535cacc2f9b714dbaa5158b19bc62f1f79635c3d3347e29fe5cfc437",
+      "file": "addons/ragnarok_industry-1.0.4.zip",
+      "size": 139275,
+      "sha256": "cf45e77be9da69b7f6518cef87695247959606b7a644a5b02d429370b534246c",
       "icon": "icons/ragnarok_industry.png",
       "iconSha256": "e8a3fce2800b100e966090ca72b1675e16e80472fa382fdd1bef3c95ab2a8844",
       "apiLevel": 1
