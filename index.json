@@ -356,13 +356,13 @@
     {
       "id": "rift_forge",
       "name": "Rift Forge",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Tinkers-style gear built from parts. Build a Rift Crucible from Rift Brick, melt metals and gems into fluids (alloys mix by themselves), pour them through a Faucet into a Casting Table or Basin, or cut wood, stone, bone and leather parts at the Part Bench. Put three parts together at the Forge Anvil into a helm, chestguard, greaves, boots, blade, gauntlets or polearm: every part's material sets its stats and brings a trait. Gear levels up as you use it and takes modifiers (quartz, redstone, obsidian and more). The Forger's Notebook lists every material. Other addons add their own materials, traits, modifiers, alloys and fuels through its RIFTFORGE_QUEUE hook (see README.md).",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/rift_forge-0.1.0.zip",
-      "size": 343605,
-      "sha256": "130c77a9f9a609b3cf2630180477d9b7c92c945ae5ae3f4eab9b5d1c520447c1",
+      "file": "addons/rift_forge-0.1.1.zip",
+      "size": 352350,
+      "sha256": "34e5d1a0a1282e34c18ce7bda976430ca91b8ca49e33d9bc9a1685291ac86b23",
       "tags": [
         "equipment",
         "crafting",
