@@ -245,13 +245,13 @@
     {
       "id": "simple_storage",
       "name": "Shurui's Simple Storage",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "A simple storage network and giant chests. Cables and inventory connectors join every chest, barrel or other inventory into one network; a Storage Terminal shows all of it in one searchable, sortable grid (Crafting Terminal with a 3x3 grid that pulls from the network, wireless terminal, filtered connectors, import/export buses). Giant chests are 3x3x3 to 9x9x9 shells of chest walls (wood to obsidian) around a core: one big inventory that joins the network as one. Built for big bases: no scanning every tick.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/simple_storage-1.0.0.zip",
-      "size": 6728,
-      "sha256": "f0dc28320f6d52b68d4eea4dbe738e6ba561ebfd24aac81198616dfa13cc383f",
+      "file": "addons/simple_storage-1.0.1.zip",
+      "size": 31754,
+      "sha256": "fe9113d2db9ace5c517d6a370a0c5c59820545ff8cb154370d03091477382488",
       "icon": "icons/simple_storage.png",
       "iconSha256": "dcb97210a794c59102c9cabdec5192a5c7a425b91ef56340d5a9fdab60af2874"
     },
