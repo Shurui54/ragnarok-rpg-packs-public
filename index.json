@@ -414,13 +414,13 @@
     {
       "id": "dungeonpack",
       "name": "Dungeon Maker art",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Anchor and puzzle module blocks, switches, chests, dungeon items (keys, hearts, bomb, bow, grapple claw, lantern), menu panels, dungeon cards, buttons and icons for the Dungeon Maker addon (original pixel art).",
       "parts": [
         {
-          "file": "assets/dungeonpack-1.1.0.zip",
-          "size": 55572,
-          "sha256": "539a6ab4754754925aee1b413a69c45b44c912582a68e52bdc24eab9e07718ce"
+          "file": "assets/dungeonpack-1.1.1.zip",
+          "size": 55987,
+          "sha256": "1796d07e38da3b6db47cd34edb5929e9bed89cc333193a97dc900b1daff8f568"
         }
       ],
       "icon": "icons/dungeonpack.png",
@@ -444,13 +444,13 @@
     {
       "id": "ragnamonpack",
       "name": "RagnaMon art",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "description": "Cobblemon's Pokemon models, animations, textures and cries, plus its items, GUI and block art, used by RagnaMon. CC BY-NC 3.0, credits in CREDITS.md.",
       "parts": [
         {
-          "file": "assets/ragnamonpack-1.1.3.zip",
-          "size": 58704584,
-          "sha256": "74af9599ac7bfc4103e41eced28bd272341df33dea9ca8db3a359c3e8cadd5ab"
+          "file": "assets/ragnamonpack-1.1.4.zip",
+          "size": 58813174,
+          "sha256": "777e7654b272b048ba1c79b6e77abf31172535406d64d3e090e80bfd3f410ef2"
         }
       ],
       "icon": "icons/ragnamonpack.png",
