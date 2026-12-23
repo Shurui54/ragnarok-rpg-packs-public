@@ -105,13 +105,13 @@
     {
       "id": "essentials",
       "name": "Essentials",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "Server basics: spawn, homes, warps, /tpa, /back, messages, nicknames, economy, AFK and admin tools. Staff tools: warn, mute, kick, timed and permanent bans, vanish and a record per player; ranks protect each other and can make their holders operators. Ranks (/rank): one ranks and permissions model with chat and tab prefixes, colour pickers, badges, weight, inheritance, permission toggles and timed ranks. Kits (/kitadmin): capture your inventory or drag items in, cooldowns, costs, one-time and first-join kits; players browse and preview them with /kits.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/essentials-2.1.0.zip",
-      "size": 60947,
-      "sha256": "91594373e3544a81697bcc84b3de8af9bd85dccad2942415611c6e8a509d3248",
+      "file": "addons/essentials-2.2.0.zip",
+      "size": 63487,
+      "sha256": "8cd83912a93d3d1c853fbd4f2576fc1eba1e6812ac60d54a3075cf4bafafc943",
       "icon": "icons/essentials.png",
       "iconSha256": "54de6f522819780de479ebf942b6812a7265211d3f194177fb88d077d6f0a417",
       "apiLevel": 1
