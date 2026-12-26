@@ -373,6 +373,26 @@
       "engine": ">=0.50.0",
       "icon": "icons/rift_forge.png",
       "iconSha256": "f024b83359cca874c18800ae63885e3e9736a243f7b7382480c56aca6a1ff436"
+    },
+    {
+      "id": "jumpcraft",
+      "name": "JumpCraft",
+      "version": "0.3.0",
+      "description": "Dedicated to my younger brother, 01/29/04 - 07/04/2026. He would have loved this mod.\n\nAn anime crossover fighting RPG: fighting types, techniques, transformations, combos, masters, story quests, raids, rifts, dungeons and tournaments. Public beta.\n\nCode: GPL-3.0. Art, builds and story: ALL RIGHTS RESERVED, Copyright (c) 2026 Ragnarok Studios LLC. Do not reupload, edit or reuse them without written permission. Third-party credits are in NOTICE.md.",
+      "author": "Ragnarok Studios",
+      "license": "GPL-3.0-or-later (code); art, builds and story all rights reserved",
+      "file": "addons/jumpcraft-0.3.0.zip",
+      "size": 55931108,
+      "sha256": "d1a18e39f89676f2a0f7b05a78ceb50da4326b8ad8f89d84676421d9ef21b496",
+      "tags": [
+        "anime",
+        "combat",
+        "rpg"
+      ],
+      "apiLevel": 2,
+      "engine": ">=0.50.11",
+      "icon": "icons/jumpcraft.png",
+      "iconSha256": "8b8d6800fc94cb909ddd1894491de7c94d0401487297d935db838fe5e66623cd"
     }
   ],
   "assets": [

@@ -26,6 +26,9 @@ Licences:
 
 - `addons/dragon_block_ragnarok-*.zip`: GPL-3.0-or-later. Each zip carries its own `LICENSE`, and a `NOTICE.md` with
   credits for DragonMine Z, whose systems it recreates.
+- `addons/jumpcraft-*.zip`: the code is GPL-3.0-or-later (`LICENSE` in the zip) with credits for DragonMine Z in `NOTICE.md`. **Its
+  art, builds, story and original characters are all rights reserved**, Copyright (c) 2026 Ragnarok Studios LLC: see
+  `resources/assets/jumpcraft/COPYRIGHT.txt` in the zip.
 - `assets/dmzpack-*`: art and sounds from DragonMine Z (GPL-3.0-or-later), with credits inside the pack. Two sounds are
   CC-BY and are credited there too.
 - `addons/ragnamon-*.zip`: RagnaMon, a port of Cobblemon. Its scripts are MPL-2.0 (the zip carries `LICENSE` and
