@@ -258,13 +258,13 @@
     {
       "id": "trading",
       "name": "Trading",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Safe player-to-player trades: /trade <player> (or sneak + right-click a player), both sides offer items and money, both confirm, and the swap happens at once. Offered items are held in escrow, so a disconnect, death, crash or reload hands them back instead of losing or copying them.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/trading-1.0.2.zip",
-      "size": 16464,
-      "sha256": "a3c73d8151877085daece9872e860e49049c11e2405d847be0cc6a883bbf7085",
+      "file": "addons/trading-1.0.3.zip",
+      "size": 17000,
+      "sha256": "af6aace23c55de76be9d9c736a98853cf22a98956417b96904b98f4908c5c790",
       "icon": "icons/trading.png",
       "iconSha256": "0e174678cac22a238f1627671467c2a8f232a0ea4017a693e9cf42068f292ae9",
       "apiLevel": 1
