@@ -377,13 +377,13 @@
     {
       "id": "jumpcraft",
       "name": "JumpCraft",
-      "version": "0.5.16",
+      "version": "0.5.17",
       "description": "Dedicated to my younger brother, 01/29/04 - 07/04/2026. He would have loved this mod.\n\nAn anime crossover fighting RPG: fighting types, techniques, transformations, combos, masters, story quests, raids, rifts, dungeons and tournaments. Public beta.\n\nArt by Barkus (Froku) and Ragnarok Studios.\n\nCode: GPL-3.0. Art, builds and story: ALL RIGHTS RESERVED, Copyright (c) 2026 Ragnarok Studios LLC. Do not reupload, edit or reuse them without written permission. Third-party credits are in NOTICE.md.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later (code); art, builds and story all rights reserved",
-      "file": "addons/jumpcraft-0.5.16.zip",
-      "size": 53368854,
-      "sha256": "713a9c71dda31326f36a51b67b27fa593917e54fcd7a921c2f90c3f4c67235af",
+      "file": "addons/jumpcraft-0.5.17.zip",
+      "size": 53368908,
+      "sha256": "a873ad08ef3fbc9287897d6166bf2133ba6ead702bb2537453c93c56d4962222",
       "tags": [
         "anime",
         "combat",
