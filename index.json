@@ -217,13 +217,13 @@
     {
       "id": "proximity_voice",
       "name": "Proximity Voice",
-      "version": "1.0.3",
-      "description": "Proximity voice chat on the engine's voice relay: players near you are heard in 3D, fading out with distance. A team channel (scoreboard team, else party) heard at any distance with the channel key, a staff channel for ops, and op commands to mute, deafen and set ranges. /voice for help. Each player turns voice on in their own settings (K > Settings > Voice chat); push-to-talk key in Controls.",
+      "version": "1.1.0",
+      "description": "Proximity voice chat on the engine's voice relay: players near you are heard in 3D, fading out with distance. Private voice groups players make themselves, and channels for your team, party or guild, heard at any distance. A staff channel for ops, and op commands to mute, deafen and set ranges. /voice opens the menu. Each player turns voice on in their own settings (K > Settings > Voice chat); the keys are in Controls.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/proximity_voice-1.0.3.zip",
-      "size": 7510,
-      "sha256": "a230ee3a6ed160fa924b46511fcb0c97b78bf987050d052975383f083d1c67c1",
+      "file": "addons/proximity_voice-1.1.0.zip",
+      "size": 13493,
+      "sha256": "b15ce04aac7459d62bd9fed27016ebda72803d947de99c5d3a3d30ffccb80dbf",
       "icon": "icons/proximity_voice.png",
       "iconSha256": "edad09e40db06d0be83816389f04923d18fb70ce534ef47f7e0ab91922c4800a",
       "apiLevel": 1
