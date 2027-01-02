@@ -119,16 +119,17 @@
     {
       "id": "guilds",
       "name": "Guilds",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "description": "Found a guild (/guild), invite members, give ranks permissions, claim chunks on a map and protect them with territory flags. Guild bank, home and warps, guild and ally chat, alliances, truces and enemies, tags in chat and over heads, and guild leaderboards. Works next to Land Claims: a chunk belongs to a player or a guild, never both.",
       "author": "Ragnarok Studios",
       "license": "Proprietary (see LICENSE)",
-      "file": "addons/guilds-1.0.5.zip",
-      "size": 36298,
-      "sha256": "8bbf404bba08c52d8de9a3234bf10436b7d107c167c8f6d4b48f730cf9c4d2e0",
+      "file": "addons/guilds-1.0.6.zip",
+      "size": 36416,
+      "sha256": "451cd58161da5998ba05d192348b6cdf9e6d57ec96f522b11f25c07a4e375d9e",
       "icon": "icons/guilds.png",
       "iconSha256": "63849dcb1816b135b66fdb68def024f675455e68ae98659a2d4fb8bd5b34d04d",
-      "apiLevel": 4
+      "apiLevel": 4,
+      "quiet": true
     },
     {
       "id": "land_claims",
@@ -377,13 +378,13 @@
     {
       "id": "jumpcraft",
       "name": "JumpCraft",
-      "version": "0.5.22",
+      "version": "0.5.23",
       "description": "Dedicated to my younger brother, 01/29/04 - 07/04/2026. He would have loved this mod.\n\nAn anime crossover fighting RPG: fighting types, techniques, transformations, combos, masters, story quests, raids, rifts, dungeons and tournaments. Public beta.\n\nArt by Barkus (Froku) and Ragnarok Studios.\n\nCode: GPL-3.0. Art, builds and story: ALL RIGHTS RESERVED, Copyright (c) 2026 Ragnarok Studios LLC. Do not reupload, edit or reuse them without written permission. Third-party credits are in NOTICE.md.",
       "author": "Ragnarok Studios",
       "license": "GPL-3.0-or-later (code); art, builds and story all rights reserved",
-      "file": "addons/jumpcraft-0.5.22.zip",
-      "size": 53403991,
-      "sha256": "b44562d72f9be38c61dc4aeb9c1121548bfce34dd7aa992ab661136412095d58",
+      "file": "addons/jumpcraft-0.5.23.zip",
+      "size": 53410895,
+      "sha256": "70eaec414334b687f3c37248da92cc6868a7860fd202db9d81d40a35519a222e",
       "tags": [
         "anime",
         "combat",
